@@ -118,7 +118,7 @@ python3 main.py
 ## Licence & Attribution
 
 Ce projet est distribué sous **licence non-commerciale avec attribution** — voir le fichier [LICENSE](LICENSE) :
-* **Usage personnel, pédagogique ou d'évaluation (recrutement / jury)** : libre et gratuit, sous réserve de citer l'auteur (**Romain Pipart-Sonneck**).
+* **Usage personnel, pédagogique ou d'évaluation** : libre et gratuit, sous réserve de citer l'auteur (**Romain Pipart-Sonneck**).
 * **Usage commercial** : interdit sans autorisation écrite préalable et licence commerciale auprès de l'auteur.
 
 ---
