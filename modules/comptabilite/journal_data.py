@@ -530,13 +530,19 @@ def enregistrer_mouvements_operation(id_op: int, lignes_mouvements: list):
     cursor = conn.cursor()
     try:
         cursor.execute("BEGIN IMMEDIATE;")
-        cursor.execute("SELECT annee FROM operations WHERE id_op = ?;", (id_op,))
+        cursor.execute(
+            "SELECT annee, num_piece, date_op, libelle FROM operations WHERE id_op = ?;",
+            (id_op,),
+        )
         row_op = cursor.fetchone()
         if not row_op:
             conn.rollback()
             return False, f"Opération N°{id_op} introuvable."
 
-        annee_op = row_op["annee"]
+        annee_op = int(row_op["annee"])
+        num_piece_op = int(row_op["num_piece"])
+        date_op_val = str(row_op["date_op"] or "")
+        libelle_op_val = str(row_op["libelle"] or "")
         if exercice_est_cloture(annee_op):
             conn.rollback()
             return (
@@ -627,6 +633,24 @@ def enregistrer_mouvements_operation(id_op: int, lignes_mouvements: list):
                 ids_conserves.append(mr["id_mouvement"])
                 lignes_a_inserer.pop(idx_match)
 
+        # Lecture préalable des mouvements existants pour détecter une modification réelle (vs création)
+        cursor.execute(
+            "SELECT id_compte, debit, credit FROM mouvements WHERE id_op = ? ORDER BY id_mouvement ASC;",
+            (id_op,),
+        )
+        anciens_mvts_rows = cursor.fetchall()
+        anciens_tuples = [
+            (
+                str(r["id_compte"]).strip(),
+                arrondir_montant(r["debit"] or 0.0),
+                arrondir_montant(r["credit"] or 0.0),
+            )
+            for r in anciens_mvts_rows
+        ]
+        modif_mvts_reelle = bool(anciens_tuples) and (
+            sorted(anciens_tuples) != sorted(lignes_valides)
+        )
+
         if ids_conserves:
             placeholders = ",".join("?" for _ in ids_conserves)
             cursor.execute(
@@ -642,7 +666,71 @@ def enregistrer_mouvements_operation(id_op: int, lignes_mouvements: list):
                 (id_op, cpt, deb, cred),
             )
 
+        resume_modif = ""
+        if modif_mvts_reelle:
+            agent = session.obtenir_utilisateur_actif()
+            now_str = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+            cursor.execute(
+                "UPDATE operations SET modifie_par = ? WHERE id_op = ?;",
+                (agent, id_op),
+            )
+            avant_mvts = [
+                {"id_compte": c, "debit": d, "credit": cr}
+                for c, d, cr in anciens_tuples
+            ]
+            apres_mvts = [
+                {"id_compte": c, "debit": d, "credit": cr}
+                for c, d, cr in lignes_valides
+            ]
+            tot_avant = float(
+                sum((arrondir_decimal(d) for _, d, _ in anciens_tuples), ZERO_DECIMAL)
+            )
+            tot_apres = float(arrondir_decimal(tot_deb))
+            avant_snap = {
+                "date_op": date_op_val,
+                "libelle": libelle_op_val,
+                "montant_total": tot_avant,
+                "mouvements": avant_mvts,
+            }
+            apres_snap = {
+                "date_op": date_op_val,
+                "libelle": libelle_op_val,
+                "montant_total": tot_apres,
+                "mouvements": apres_mvts,
+            }
+            resume_modif = _construire_resume_diff_mouvements(
+                anciens_tuples, lignes_valides, tot_avant, tot_apres
+            )
+            cursor.execute(
+                """
+                INSERT INTO operations_modifications (
+                    annee, id_op, num_piece, type_modif, modifie_le,
+                    modifie_par, avant_json, apres_json, resume_diff
+                ) VALUES (?, ?, ?, 'MOUVEMENTS', ?, ?, ?, ?, ?);
+                """,
+                (
+                    annee_op,
+                    int(id_op),
+                    num_piece_op,
+                    now_str,
+                    agent,
+                    json.dumps(avant_snap, ensure_ascii=False),
+                    json.dumps(apres_snap, ensure_ascii=False),
+                    resume_modif,
+                ),
+            )
+
         conn.commit()
+        if modif_mvts_reelle:
+            from modules.utilisateurs.utilisateurs_data import enregistrer_audit
+
+            enregistrer_audit(
+                "ECRITURE",
+                "MODIF_MVTS",
+                f"Modification mouvements pièce #{num_piece_op} (id_op={id_op}) — {resume_modif}",
+                id_op=id_op,
+                annee=annee_op,
+            )
         return True, "Écriture enregistrée avec succès."
     except Exception as e:
         conn.rollback()
@@ -1174,12 +1262,18 @@ def mettre_a_jour_entete_operation(
     conn = get_connection()
     cur = conn.cursor()
     try:
-        cur.execute("SELECT annee FROM operations WHERE id_op = ?;", (id_op,))
+        cur.execute(
+            "SELECT annee, num_piece, date_op, libelle FROM operations WHERE id_op = ?;",
+            (id_op,),
+        )
         row = cur.fetchone()
         if not row:
             return False, f"Opération #{id_op} introuvable."
 
         annee_op = int(row["annee"])
+        num_piece_op = int(row["num_piece"])
+        ancienne_date = str(row["date_op"] or "")
+        ancien_libelle = str(row["libelle"] or "")
         if exercice_est_cloture(annee_op):
             return False, f"REFUS : L'exercice {annee_op} est clôturé."
         if dt.year != annee_op:
@@ -1188,9 +1282,68 @@ def mettre_a_jour_entete_operation(
                 f"DATE HORS EXERCICE : La date {date_propre} ne correspond pas à l'exercice {annee_op}.",
             )
 
+        if ancienne_date == date_propre and ancien_libelle == lib_propre:
+            return True, "En-tête inchangé."
+
+        agent = session.obtenir_utilisateur_actif()
+        now_str = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+        diffs_ent: list[str] = []
+        if ancienne_date != date_propre:
+            diffs_ent.append(f"Date : {ancienne_date} → {date_propre}")
+        if ancien_libelle != lib_propre:
+            diffs_ent.append(f"Libellé : '{ancien_libelle}' → '{lib_propre}'")
+        resume_diff = " | ".join(diffs_ent)
+
+        # Snapshot des mouvements courants pour un contexte complet dans le comparatif 7.3
+        rows_m = cur.execute(
+            "SELECT id_compte, debit, credit FROM mouvements WHERE id_op = ? ORDER BY id_mouvement ASC;",
+            (id_op,),
+        ).fetchall()
+        mvts_liste = [
+            {
+                "id_compte": str(r["id_compte"]).strip(),
+                "debit": arrondir_montant(r["debit"] or 0.0),
+                "credit": arrondir_montant(r["credit"] or 0.0),
+            }
+            for r in rows_m
+        ]
+        tot_op = float(
+            sum((arrondir_decimal(m["debit"]) for m in mvts_liste), ZERO_DECIMAL)
+        )
+        avant_snap = {
+            "date_op": ancienne_date,
+            "libelle": ancien_libelle,
+            "montant_total": tot_op,
+            "mouvements": mvts_liste,
+        }
+        apres_snap = {
+            "date_op": date_propre,
+            "libelle": lib_propre,
+            "montant_total": tot_op,
+            "mouvements": mvts_liste,
+        }
+
         cur.execute(
             "UPDATE operations SET date_op = ?, libelle = ?, modifie_par = ? WHERE id_op = ?;",
-            (date_propre, lib_propre, session.obtenir_utilisateur_actif(), id_op),
+            (date_propre, lib_propre, agent, id_op),
+        )
+        cur.execute(
+            """
+            INSERT INTO operations_modifications (
+                annee, id_op, num_piece, type_modif, modifie_le,
+                modifie_par, avant_json, apres_json, resume_diff
+            ) VALUES (?, ?, ?, 'ENTETE', ?, ?, ?, ?, ?);
+            """,
+            (
+                annee_op,
+                int(id_op),
+                num_piece_op,
+                now_str,
+                agent,
+                json.dumps(avant_snap, ensure_ascii=False),
+                json.dumps(apres_snap, ensure_ascii=False),
+                resume_diff,
+            ),
         )
         conn.commit()
         from modules.utilisateurs.utilisateurs_data import enregistrer_audit
@@ -1198,8 +1351,9 @@ def mettre_a_jour_entete_operation(
         enregistrer_audit(
             "ECRITURE",
             "MODIF_PIECE",
-            f"Modification pièce #{id_op} ({date_propre}) — {lib_propre}",
+            f"Modification pièce #{num_piece_op} (id_op={id_op}) — {resume_diff}",
             id_op=id_op,
+            annee=annee_op,
         )
         return True, "En-tête mis à jour."
     except Exception as e:
@@ -1665,6 +1819,160 @@ def exporter_operations_supprimees_csv(
         return (
             True,
             f"Export CSV réussi ({len(lignes)} écriture(s)) : {chemin_csv}",
+        )
+    except Exception as e:
+        return False, f"Erreur lors de l'export CSV : {str(e)}"
+
+
+# === HISTORIQUE AVANT / APRÈS DES ÉCRITURES MODIFIÉES (MENU 7.3) ===
+
+
+def _construire_resume_diff_mouvements(
+    anciens: list[tuple[str, float, float]],
+    nouveaux: list[tuple[str, float, float]],
+    tot_avant: float,
+    tot_apres: float,
+) -> str:
+    """Produit un résumé concis et lisible des changements entre deux jeux de mouvements."""
+    parties: list[str] = []
+    if abs(tot_avant - tot_apres) >= 0.005:
+        parties.append(f"Total {tot_avant:.2f} → {tot_apres:.2f} €")
+    if len(anciens) != len(nouveaux):
+        parties.append(f"Lignes {len(anciens)} → {len(nouveaux)}")
+
+    cpts_avant = {c for c, _, _ in anciens}
+    cpts_apres = {c for c, _, _ in nouveaux}
+    ajoutes = sorted(cpts_apres - cpts_avant)
+    retires = sorted(cpts_avant - cpts_apres)
+    if retires:
+        parties.append("Retiré: " + ",".join(retires[:3]))
+    if ajoutes:
+        parties.append("Ajouté: " + ",".join(ajoutes[:3]))
+    if not parties:
+        parties.append("Ventilation modifiée (" + ",".join(sorted(cpts_apres)[:3]) + ")")
+    return " | ".join(parties)
+
+
+def _deserialiser_snapshot_modif(payload_json: str) -> dict:
+    """Désérialise en toute sécurité un snapshot JSON (avant ou après)."""
+    try:
+        data = json.loads(payload_json or "{}")
+        if isinstance(data, dict):
+            data.setdefault("date_op", "")
+            data.setdefault("libelle", "")
+            data.setdefault("montant_total", 0.0)
+            if not isinstance(data.get("mouvements"), list):
+                data["mouvements"] = []
+            return data
+    except (TypeError, ValueError):
+        pass
+    return {"date_op": "", "libelle": "", "montant_total": 0.0, "mouvements": []}
+
+
+def lister_modifications_operations(
+    annee: int | None = None,
+    type_modif: str | None = None,
+    recherche: str = "",
+) -> list[dict]:
+    """Liste l'historique Avant/Après des écritures modifiées pour un exercice donné."""
+    ex_cible = int(annee) if annee is not None else session.obtenir_exercice_actif()
+    conn = get_connection()
+    try:
+        clauses = ["annee = ?"]
+        params: list = [ex_cible]
+        if type_modif in ("ENTETE", "MOUVEMENTS", "COMPLET"):
+            clauses.append("type_modif = ?")
+            params.append(type_modif)
+        terme = (recherche or "").strip().lower()
+        if terme:
+            clauses.append(
+                """
+                (
+                    LOWER(resume_diff) LIKE ?
+                    OR LOWER(modifie_par) LIKE ?
+                    OR LOWER(avant_json) LIKE ?
+                    OR LOWER(apres_json) LIKE ?
+                    OR CAST(num_piece AS TEXT) LIKE ?
+                )
+                """
+            )
+            motif_like = f"%{terme}%"
+            params.extend([motif_like] * 5)
+
+        where_sql = " AND ".join(clauses)
+        sql = f"""
+            SELECT *
+            FROM operations_modifications
+            WHERE {where_sql}
+            ORDER BY id_modif DESC;
+        """
+        rows = conn.execute(sql, tuple(params)).fetchall()
+        res: list[dict] = []
+        for r in rows:
+            d = dict(r)
+            d["avant"] = _deserialiser_snapshot_modif(d.get("avant_json", "{}"))
+            d["apres"] = _deserialiser_snapshot_modif(d.get("apres_json", "{}"))
+            res.append(d)
+        return res
+    except sqlite3.OperationalError:
+        return []
+    finally:
+        conn.close()
+
+
+def exporter_modifications_operations_csv(
+    annee: int | None,
+    chemin_csv: str,
+    type_modif: str | None = None,
+) -> tuple[bool, str]:
+    """Exporte l'historique des modifications d'écritures au format CSV (séparateur ';')."""
+    lignes = lister_modifications_operations(annee=annee, type_modif=type_modif)
+    try:
+        dossier = os.path.dirname(os.path.abspath(chemin_csv))
+        if dossier:
+            os.makedirs(dossier, exist_ok=True)
+        with open(chemin_csv, mode="w", encoding="utf-8-sig", newline="") as f:
+            writer = csv.writer(f, delimiter=";")
+            writer.writerow(
+                [
+                    "ID_MODIF",
+                    "EXERCICE",
+                    "NUM_PIECE",
+                    "TYPE_MODIF",
+                    "MODIFIE_LE",
+                    "MODIFIE_PAR",
+                    "DATE_AVANT",
+                    "DATE_APRES",
+                    "LIBELLE_AVANT",
+                    "LIBELLE_APRES",
+                    "TOTAL_AVANT",
+                    "TOTAL_APRES",
+                    "RESUME_DIFF",
+                ]
+            )
+            for it in lignes:
+                av = it["avant"]
+                ap = it["apres"]
+                writer.writerow(
+                    [
+                        it["id_modif"],
+                        it["annee"],
+                        it["num_piece"],
+                        it["type_modif"],
+                        it["modifie_le"],
+                        it["modifie_par"],
+                        av.get("date_op", ""),
+                        ap.get("date_op", ""),
+                        av.get("libelle", ""),
+                        ap.get("libelle", ""),
+                        f"{float(av.get('montant_total', 0.0)):.2f}",
+                        f"{float(ap.get('montant_total', 0.0)):.2f}",
+                        it.get("resume_diff", ""),
+                    ]
+                )
+        return (
+            True,
+            f"Export CSV réussi ({len(lignes)} modification(s)) : {chemin_csv}",
         )
     except Exception as e:
         return False, f"Erreur lors de l'export CSV : {str(e)}"

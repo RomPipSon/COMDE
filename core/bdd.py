@@ -943,6 +943,37 @@ def init_database():
         """
     )
 
+    # Historique Avant / Après des écritures modifiées du journal (Menu 7.3)
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS operations_modifications (
+            id_modif INTEGER PRIMARY KEY AUTOINCREMENT,
+            annee INTEGER NOT NULL,
+            id_op INTEGER NOT NULL,
+            num_piece INTEGER NOT NULL,
+            type_modif TEXT NOT NULL CHECK(type_modif IN ('ENTETE', 'MOUVEMENTS', 'COMPLET')),
+            modifie_le TEXT NOT NULL,
+            modifie_par TEXT NOT NULL DEFAULT '',
+            avant_json TEXT NOT NULL,
+            apres_json TEXT NOT NULL,
+            resume_diff TEXT NOT NULL DEFAULT '',
+            FOREIGN KEY (annee) REFERENCES exercices(annee)
+        );
+        """
+    )
+    cursor.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_ops_modif_annee_num
+        ON operations_modifications (annee, num_piece);
+        """
+    )
+    cursor.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_ops_modif_id_op
+        ON operations_modifications (id_op);
+        """
+    )
+
     # Migration automatique de journal_audit si créée sans colonne annee
     cols_audit = {
         r["name"]

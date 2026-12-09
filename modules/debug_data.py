@@ -45,6 +45,9 @@ def supprimer_toutes_les_ecritures_contexte():
             "DELETE FROM operations_supprimees WHERE annee = ?;", (ex_actif,)
         )
         cursor.execute(
+            "DELETE FROM operations_modifications WHERE annee = ?;", (ex_actif,)
+        )
+        cursor.execute(
             """
             DELETE FROM operations
             WHERE id_op NOT IN (SELECT DISTINCT id_op FROM mouvements);

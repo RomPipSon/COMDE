@@ -106,6 +106,7 @@ from ui.tiers_ui.tiers_menu import (
 from ui.tiers_ui.tiers_suivi_ui import afficher_analyse_tiers
 from modules.utilisateurs.utilisateurs_data import est_administrateur
 from ui.utilisateurs_ui.corbeille_ecritures_ui import afficher_corbeille_ecritures
+from ui.utilisateurs_ui.historique_modifs_ui import afficher_historique_modifications
 from ui.utilisateurs_ui.utilisateurs_ui import (
     afficher_gestion_utilisateurs,
     afficher_journal_audit,
@@ -176,6 +177,7 @@ ACTIONS_IMPLEMENTEES = {
     "USR_GESTION",
     "USR_AUDIT",
     "AUDIT_SUPPR_ECRITURES",
+    "AUDIT_MODIF_ECRITURES",
     "CONFIG_SAUVEGARDE",
     "CONFIG_PARAMETRES_LOCAUX",
     "CONFIG_REFERENTIELS",
@@ -407,6 +409,7 @@ def executer_routage_action(stdscr, action_key, h, w):
         "USR_GESTION": lambda: afficher_gestion_utilisateurs(stdscr, draw_header),
         "USR_AUDIT": lambda: afficher_journal_audit(stdscr, draw_header),
         "AUDIT_SUPPR_ECRITURES": lambda: afficher_corbeille_ecritures(stdscr, draw_header),
+        "AUDIT_MODIF_ECRITURES": lambda: afficher_historique_modifications(stdscr, draw_header),
         "CONFIG_SAUVEGARDE": lambda: afficher_config_sauvegarde(stdscr, draw_header),
         "CONFIG_PARAMETRES_LOCAUX": lambda: afficher_configuration_parametres_locaux(
             stdscr, draw_header

@@ -90,6 +90,9 @@ def des_initialiser_exercice_contexte(annee_cible: int) -> tuple[bool, str]:
         cursor.execute(
             "DELETE FROM operations_supprimees WHERE annee = ?;", (annee_cible,)
         )
+        cursor.execute(
+            "DELETE FROM operations_modifications WHERE annee = ?;", (annee_cible,)
+        )
         cursor.execute("DELETE FROM plan_de_comptes WHERE annee = ?;", (annee_cible,))
         cursor.execute("DELETE FROM exercices WHERE annee = ?;", (annee_cible,))
         cursor.execute("PRAGMA foreign_keys = ON;")

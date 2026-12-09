@@ -62,6 +62,7 @@
     <menu code="7" libelle="MAITRISE RISQUE ET AUDIT">
         <item code="1" libelle="Journal d'audit des actions utilisateurs" action="USR_AUDIT" />
         <item code="2" libelle="Historique et restauration des écritures supprimées" action="AUDIT_SUPPR_ECRITURES" />
+        <item code="3" libelle="Historique des modifications d'écritures (Avant / Après)" action="AUDIT_MODIF_ECRITURES" />
     </menu>
 
     <menu code="8" libelle="CONFIGURATION">

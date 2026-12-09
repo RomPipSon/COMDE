@@ -6,7 +6,7 @@
 ![SQLite](https://img.shields.io/badge/Base%20de%20donn%C3%A9es-SQLite%20ACID-003B57?style=flat-square&logo=sqlite&logoColor=white)
 ![Lignes de code](https://img.shields.io/badge/Lignes%20de%20code-~80%20000%20Python-4A5568?style=flat-square)
 [![Tests CI](https://github.com/RomPipSon/COMDE/actions/workflows/tests.yml/badge.svg)](https://github.com/RomPipSon/COMDE/actions/workflows/tests.yml)
-![Tests](https://img.shields.io/badge/Tests%20automatis%C3%A9s-250%20passants-2E7D32?style=flat-square)
+![Tests](https://img.shields.io/badge/Tests%20automatis%C3%A9s-252%20passants-2E7D32?style=flat-square)
 ![Licence](https://img.shields.io/badge/Licence-Non--Commerciale%20%2B%20Attribution-blue?style=flat-square)
 
 **COMDE** est un logiciel complet de **comptabilité personnelle et patrimoniale en partie double**, conçu et développé de bout en bout par **Romain Pipart-Sonneck**.
@@ -77,6 +77,7 @@ Pensé à la croisée des exigences de la **comptabilité générale (PCG)**, du
 * **Tableau de bord synthétique (`[²]` / `[F2]`)** : vue consolidée des soldes bancaires, de la **trésorerie du pire fin de mois**, des budgets restants (commutables Mois / Trimestre / Année) et de **27 contrôles automatiques en temps réel** (comptes à l'envers, comptes d'attente `471`/`580`, séquence de pièces FEC, cohérence immobilisations et emprunts XML, détection de doublons, dérives budgétaires, trésorerie courante prévisionnelle négative…), avec acquittement motivé et tracé des faux positifs.
 * **Piste d'audit fiable (`Menu 7.1`)** : journal d'audit complet codifié par famille métier et par exercice (`AAA001`).
 * **Corbeille & restauration d'écritures (`Menu 7.2`)** : toute suppression au Journal exige un **motif obligatoire**, archive un snapshot complet et interdit toute réutilisation du numéro de pièce, tout en permettant une restauration contrôlée et auditée.
+* **Historique Avant / Après des écritures modifiées (`Menu 7.3`)** : toute modification réelle d'en-tête ou de mouvements Débit/Crédit est archivée dans `operations_modifications` avec comparatif visuel Avant / Après, filtrage et export CSV.
 
 ---
 
@@ -262,6 +263,7 @@ Les sections ci-dessous servent de référence technique complète pour comprend
 │   │   └── parametres_locaux_ui.py # Écran Curses (PRM, Menu 7.2) : dossiers locaux, rétention, clé USB & identité liasse PDF (entité/logo/dirigeant/DAF)
 │   └── utilisateurs_ui/
 │       ├── corbeille_ecritures_ui.py # Écran Curses maître-détail (COR, Menu 7.2) : historique, export CSV et restauration des écritures supprimées
+│       ├── historique_modifs_ui.py # Écran Curses maître-détail (MOD, Menu 7.3) : historique comparatif Avant / Après des écritures modifiées & export CSV
 │       └── utilisateurs_ui.py      # Écrans d'authentification avec liste déroulante (LOG), création 'admin' au 1er lancement, gestion des utilisateurs (USR) & journal d'audit (AUD)
 │
 ├── utils/                          # Outils transverses
@@ -293,6 +295,7 @@ Les sections ci-dessous servent de référence technique complète pour comprend
     ├── test_aide.py                # Tests de complétude et validité structurelle du guide utilisateur interactif
     ├── test_utilisateurs.py        # Tests des comptes utilisateurs (PBKDF2, max 10 car.) et du journal d'audit AAA001
     ├── test_corbeille_ecritures.py # Tests de l'historisation des écritures supprimées, motif obligatoire, non-réutilisation num_piece et restauration (Menu 7.2)
+    ├── test_historique_modifs.py   # Tests de l'historique Avant/Après des écritures modifiées (en-tête, mouvements, anti-bruit, audit & CSV — Menu 7.3)
     ├── test_immobilisations.py     # Tests de la gestion de l'actif : mapping XML, auto-création 28xxx, plan PCG 360j & clôture
     ├── test_analyse_financement.py # Tests du moteur XML, évaluateur AST, Financement, CR, Bilan & marqueur [AN]
     ├── test_budget.py              # Tests du budget prévisionnel (modèle type, 12 mois, suivi Prévu vs Réalisé, abonnements)
