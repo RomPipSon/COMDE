@@ -135,8 +135,10 @@ Les sections ci-dessous servent de référence technique complète pour comprend
 / (Racine)
 ├── main.py                         # Point d'entrée unique (lance ui.menu.menu_principal)
 ├── maj.sh                          # Script de mise à jour sécurisée depuis GitHub (vérif. verrou, sauvegarde BDD, git pull --ff-only)
-├── README.md                       # Carte de l'architecture, schéma SQL & charte graphique
-├── convertisseur/                  # Logiciel indépendant de conversion CSV
+├── LICENSE                         # Licence non-commerciale avec attribution obligatoire (Romain Pipart-Sonneck)
+├── README.md                       # Présentation métier, guide de démarrage, architecture & schéma SQL
+├── .github/workflows/tests.yml     # Intégration continue GitHub Actions (suite de 250 tests Python 3.11 & 3.12)
+├── docs/screenshots/               # Captures d'écran de démonstration (Tableau de bord, Journal, Rapprochement, Budget)
 │
 ├── config/                         # Fichiers de configuration statiques
 │   ├── menus.xml                       # Structure hiérarchique et actions des menus (ui/menu.py)
