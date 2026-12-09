@@ -4,6 +4,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Zero Dependencies](https://img.shields.io/badge/D%C3%A9pendances-Z%C3%A9ro%20(100%25%20Stdlib)-2E7D32?style=flat-square)
 ![SQLite](https://img.shields.io/badge/Base%20de%20donn%C3%A9es-SQLite%20ACID-003B57?style=flat-square&logo=sqlite&logoColor=white)
+![Code size](https://img.shields.io/github/languages/code-size/RomPipSon/COMDE?style=flat-square&label=Taille%20du%20code)
 [![Tests CI](https://github.com/RomPipSon/COMDE/actions/workflows/tests.yml/badge.svg)](https://github.com/RomPipSon/COMDE/actions/workflows/tests.yml)
 ![Tests](https://img.shields.io/badge/Tests%20automatis%C3%A9s-250%20passants-2E7D32?style=flat-square)
 ![Licence](https://img.shields.io/badge/Licence-Non--Commerciale%20%2B%20Attribution-blue?style=flat-square)
