@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+================================================================================
+CONFIGURATION DES RATIOS D'ANALYSE FINANCIÈRE (LIASSE PDF)
+================================================================================
+MODULE ALIMENTÉ PAR CE FICHIER :
+  * Menu 3.6 : Édition de la liasse comptable & patrimoniale (PDF)
+               -> modules/liasse/ratios_data.py
+               -> modules/liasse/liasse_builder.py
+================================================================================
+
+GUIDE DE PERSONNALISATION
+=========================
+1. VARIABLES DISPONIBLES AUTOMATIQUEMENT :
+   Toutes les rubriques et totaux calculés par :
+     - config/analyse_compte_resultat.xml (ex. prod_traitements, total_produits,
+       total_charges, resultat_net, chg_services_ext...)
+     - config/analyse_bilan.xml (ex. total_actif, total_capitaux_propres,
+       total_dettes, emprunts, banques, epargne_charges_futures, immo_fin...)
+     - config/analyse_financement_et_budget.xml (ex. caf_brute, caf_nette,
+       treso_nette, produits_encaissables, charges_decaissables, remb_emprunts...)
+     - Budget : budget_prevu, budget_realise (totaux de la période).
+
+2. VARIABLES PERSONNALISÉES (<variable>) :
+   Vous pouvez définir des agrégats de comptes complémentaires via :
+   <variable id="nom_var" sens="DEBIT_MOINS_CREDIT|CREDIT_MOINS_DEBIT|SOLDE_CLOTURE|SOLDE_CLOTURE_PASSIF">
+       <inclure>PREFIXE</inclure>
+       <exclure>PREFIXE</exclure>
+   </variable>
+
+3. RATIOS (<ratio>) :
+   - id        : Identifiant unique du ratio.
+   - libelle   : Intitulé affiché dans le tableau d'analyse financière.
+   - formule   : Expression arithmétique sécurisée (+, -, *, /, parenthèses).
+                 Si le dénominateur vaut 0, le ratio affiche "N/A".
+   - format    : "pourcentage" (x100 + %), "montant" (€), "multiple" (x), "mois".
+   - seuil_min : Seuil plancher (alerte si valeur < seuil_min, en unité brute :
+                 ex. 0.15 pour 15 % en format pourcentage).
+   - seuil_max : Seuil plafond (alerte si valeur > seuil_max).
+   - note      : Commentaire explicatif court affiché dans le tableau.
+================================================================================
+-->
+<analyse_ratios
+    id="analyse_ratios"
+    titre="ANALYSE FINANCIÈRE &amp; RATIOS PATRIMONIAUX"
+    sous_titre="Indicateurs calculés à partir des états financiers et du plan de comptes"
+>
+    <!-- Variables complémentaires (charges fixes courantes, impôts, patrimoine net) -->
+    <variables>
+        <variable id="charges_logement_fixes" sens="DEBIT_MOINS_CREDIT">
+            <inclure>613</inclure>
+            <inclure>614</inclure>
+            <inclure>616</inclure>
+            <inclure>626</inclure>
+            <inclure>6061</inclure>
+        </variable>
+        <variable id="epargne_disponible_totale" sens="SOLDE_CLOTURE">
+            <inclure>27</inclure>
+            <inclure>50</inclure>
+            <inclure>512</inclure>
+            <inclure>517</inclure>
+            <inclure>53</inclure>
+        </variable>
+    </variables>
+
+    <section libelle="1. ÉPARGNE &amp; MAÎTRISE DES CHARGES">
+        <ratio
+            id="taux_epargne_net"
+            libelle="Taux d'épargne net (Résultat / Produits)"
+            formule="resultat_net / total_produits"
+            format="pourcentage"
+            seuil_min="0.10"
+            note="Part des revenus conservée après toutes charges"
+        />
+        <ratio
+            id="taux_caf_brute"
+            libelle="Taux de CAF brute (CAF brute / Produits encaissables)"
+            formule="caf_brute / produits_encaissables"
+            format="pourcentage"
+            seuil_min="0.15"
+            note="Capacité d'autofinancement avant remboursement d'emprunts"
+        />
+        <ratio
+            id="poids_charges_fixes"
+            libelle="Poids des charges fixes &amp; logement"
+            formule="charges_logement_fixes / total_produits"
+            format="pourcentage"
+            seuil_max="0.35"
+            note="Loyers, assurances, télécoms, énergie / Produits"
+        />
+        <ratio
+            id="taux_effort_dette"
+            libelle="Taux d'effort remboursement emprunts"
+            formule="remb_emprunts / produits_encaissables"
+            format="pourcentage"
+            seuil_max="0.33"
+            note="Remboursements d'emprunts / Produits encaissables"
+        />
+        <ratio
+            id="taux_conso_budget"
+            libelle="Taux d'exécution globale du budget"
+            formule="budget_realise / budget_prevu"
+            format="pourcentage"
+            seuil_max="1.00"
+            note="Réalisé cumulé / Prévu cumulé sur la période"
+        />
+    </section>
+
+    <section libelle="2. STRUCTURE PATRIMONIALE &amp; SOLIDITÉ FINANCIÈRE">
+        <ratio
+            id="autonomie_financiere"
+            libelle="Autonomie financière (Capitaux propres / Total Passif)"
+            formule="total_capitaux_propres / total_passif"
+            format="pourcentage"
+            seuil_min="0.50"
+            note="Part du patrimoine financée sans endettement"
+        />
+        <ratio
+            id="taux_endettement"
+            libelle="Ratio d'endettement (Dettes / Total Passif)"
+            formule="total_dettes / total_passif"
+            format="pourcentage"
+            seuil_max="0.50"
+            note="Poids total des emprunts et dettes au bilan"
+        />
+        <ratio
+            id="couverture_charges_treso"
+            libelle="Couverture des charges par la trésorerie nette"
+            formule="treso_nette / charges_decaissables"
+            format="multiple"
+            seuil_min="0.25"
+            note="Trésorerie disponible / Charges décaissables de la période"
+        />
+        <ratio
+            id="epargne_totale_nette"
+            libelle="Épargne &amp; liquidités mobilisables (27 + 50 + 51 + 53)"
+            formule="epargne_disponible_totale"
+            format="montant"
+            seuil_min="0.00"
+            note="Cumul trésorerie courante, livrets, VMP et épargne durable"
+        />
+    </section>
+</analyse_ratios>

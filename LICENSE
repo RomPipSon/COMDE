@@ -1,0 +1,42 @@
+COMDE — Licence d'utilisation Non-Commerciale avec Attribution
+Copyright (c) 2024-2026 Romain Pipart-Sonneck. Tous droits réservés.
+
+======================================================================
+1. USAGE NON COMMERCIAL AUTORISÉ (GRATUIT)
+======================================================================
+L'auteur accorde gratuitement à toute personne physique ou morale
+l'autorisation de consulter, télécharger, exécuter, tester et modifier
+ce logiciel et son code source, uniquement dans un cadre strictement
+non commercial :
+  - usage personnel ou familial,
+  - évaluation technique, recrutement ou jury de concours,
+  - étude, recherche ou usage pédagogique non lucratif.
+
+Toute copie, redistribution ou adaptation réalisée dans ce cadre doit
+impérativement :
+  1. Conserver intégralement la présente notice de droit d'auteur et
+     citer explicitement le nom de l'auteur : « Romain Pipart-Sonneck ».
+  2. Mentionner les éventuelles modifications apportées au code source.
+  3. Inclure une copie complète du présent fichier LICENSE.
+
+======================================================================
+2. UTILISATION COMMERCIALE RÉSERVÉE (LICENCE COMMERCIALE REQUISE)
+======================================================================
+Toute utilisation commerciale est strictement interdite sans l'accord
+écrit préalable de l'auteur (Romain Pipart-Sonneck), notamment :
+  - vente, location, mise à disposition payante ou SaaS du logiciel ou
+    d'un produit dérivé,
+  - intégration dans une offre commerciale ou un outil professionnel
+    destiné à générer des revenus directs ou indirects,
+  - prestation de service payante reposant sur ce logiciel.
+
+Pour obtenir une licence commerciale ou discuter d'un partenariat,
+veuillez contacter directement l'auteur via le dépôt GitHub du projet.
+
+======================================================================
+3. EXCLUSION DE GARANTIE
+======================================================================
+Ce logiciel est fourni « en l'état », sans garantie d'aucune sorte,
+expresse ou implicite. En aucun cas l'auteur ne pourra être tenu
+responsable de tout dommage direct ou indirect résultant de
+l'utilisation ou de l'impossibilité d'utiliser ce logiciel.

@@ -1,0 +1,52 @@
+# Environnement Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Base de données, empreinte SHA-256 et sauvegardes automatiques
+*.db
+*.db-journal
+*.db-wal
+.bdd_hash
+*.lock
+*.lock.meta
+data/*
+!data/.gitkeep
+data/SAVBDD/
+data/SAV_Cloture/
+data/SAV_PlanCompte/
+data/Exports_Analyse/
+
+# Configuration locale spécifique à chaque poste (sauvegarde cloud & paramètres locaux)
+config/sauvegarde_cloud.xml
+config/parametres_locaux.xml
+
+# Logs et fichiers temporaires de tests
+*.log
+tests/rapport_tests.log
+.pytest_cache/
+log/
+
+# Fichiers système, IDE et notes personnelles
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+Note_doctravail
+
+# Secrets OAuth / Cloud (ne jamais commiter)
+client_secret_*.json
+
+# Données personnelles, relevés bancaires et archives d'import locales
+Asset/*
+!Asset/Image/
+Asset/Image/*
+!Asset/Image/Logo.png
+convertisseur/SAV/
+convertisseur/*.csv
+editeurofx/*.ofx
+
+
+

@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+================================================================================
+CONFIGURATION DU BILAN COMPTABLE (ACTIF / PASSIF — CLASSES 1 À 5 + RÉSULTAT)
+================================================================================
+ÉCRAN ET FONCTION ALIMENTÉS PAR CE FICHIER :
+  * Menu 3.3 : Bilan comptable Actif / Passif (écran BIL)
+               -> modules/analyse/bilan_data.py
+================================================================================
+
+GUIDE DE PERSONNALISATION DES BALISES XML
+=========================================
+Ce fichier pilote intégralement le calcul et l'affichage du Bilan comptable
+sans avoir à toucher au code Python. Après modification manuelle, appuyez sur
+la touche [R] dans l'écran pour recharger instantanément le fichier.
+
+1. BALISE RACINE : <etat_financier id="..." titre="..." sous_titre="...">
+   - id         : Identifiant technique de l'état ("analyse_bilan").
+   - titre      : Titre affiché dans l'en-tête Curses.
+   - sous_titre : Sous-titre informatif facultatif.
+
+2. BALISE <section libelle="..." />
+   - Affiche un bandeau de séparation visuel (ex. "ACTIF IMMOBILISÉ", "PASSIF").
+
+3. BALISE <rubrique id="..." libelle="..." sens="...">
+   Pour un Bilan, les montants sont toujours des SOLDES CUMULÉS à la date de
+   fin de période (= écritures OUVERTURE [AN] + écritures COURANTE <= date_fin,
+   hors écriture de CLOTURE [CL]).
+   Attributs obligatoires :
+   - id      : Identifiant unique (sans espaces) utilisé dans les <total>.
+   - libelle : Intitulé affiché à l'écran.
+   - sens    : Règle de calcul :
+       * SOLDE_CLOTURE        : Somme(Débit - Crédit) jusqu'à date_fin.
+                                Utilisé pour tous les postes d'ACTIF (classes 2,
+                                créances classe 4, trésorerie classe 5).
+       * SOLDE_CLOTURE_PASSIF : Somme(Crédit - Débit) jusqu'à date_fin.
+                                Utilisé pour tous les postes de PASSIF (classe 1,
+                                dettes classe 4) ainsi que les amortissements (28)
+                                et dépréciations (59) soustraits de l'actif brut.
+       * RESULTAT_PERIODE     : Somme(Crédit - Débit) jusqu'à date_fin sur les
+                                comptes inclus (12, 6, 7). Permet d'afficher le
+                                résultat exact de l'exercice au Passif même AVANT
+                                la clôture annuelle (et garantit Actif = Passif
+                                à toute date : mois, trimestre ou année).
+
+   Sous-balises de périmètre :
+   - <inclure>PREFIXE</inclure> : inclut tout compte commençant par PREFIXE.
+   - <exclure>PREFIXE</exclure> : exclut un sous-compte d'un <inclure> large.
+
+4. BALISE <total id="..." libelle="..." formule="..." niveau="sous_total|final" />
+   Calcule un sous-total via évaluateur AST sécurisé (+ et - uniquement en Decimal)
+   en utilisant les id définis AU-DESSUS.
+
+5. BALISE <perimetre_controle total_cible="total_actif" total_reference="total_passif" libelle="..." />
+   Mode comparaison de deux totaux : vérifie automatiquement que TOTAL ACTIF
+   est strictement égal à TOTAL PASSIF (Écart = 0,00 € [BOUCLÉ]). Si vous créez
+   un compte de bilan oublié dans les rubriques, un écart s'affichera aussitôt !
+================================================================================
+-->
+<etat_financier
+    id="analyse_bilan"
+    titre="BILAN COMPTABLE (ACTIF / PASSIF)"
+    sous_titre="Situation patrimoniale cumulée à la date de fin de période (incluant [AN] et résultat)"
+>
+    <!-- ==================== PARTIE 1 : ACTIF ==================== -->
+    <section libelle="ACTIF — 1. ACTIF IMMOBILISÉ" />
+
+    <rubrique id="immo_corp_brut" libelle="Immobilisations incorporelles et corporelles (Brut)" sens="SOLDE_CLOTURE">
+        <inclure>20</inclure>
+        <inclure>21</inclure>
+        <inclure>23</inclure>
+    </rubrique>
+
+    <rubrique id="amort_immo" libelle="- Amortissements des immobilisations" sens="SOLDE_CLOTURE_PASSIF">
+        <inclure>28</inclure>
+    </rubrique>
+
+    <total
+        id="immo_corp_net"
+        libelle="= Immobilisations corporelles (Net)"
+        formule="immo_corp_brut - amort_immo"
+        niveau="sous_total"
+    />
+
+    <rubrique id="immo_fin" libelle="Immobilisations financières (Épargne durable)" sens="SOLDE_CLOTURE">
+        <inclure>26</inclure>
+        <inclure>27</inclure>
+    </rubrique>
+
+    <total
+        id="total_actif_immo"
+        libelle="= TOTAL ACTIF IMMOBILISÉ"
+        formule="immo_corp_net + immo_fin"
+        niveau="sous_total"
+    />
+
+    <section libelle="ACTIF — 2. ACTIF CIRCULANT &amp; TRÉSORERIE" />
+
+    <rubrique id="creances_tiers" libelle="Créances (Tiers, Sécurité Sociale, État)" sens="SOLDE_CLOTURE">
+        <inclure>3</inclure>
+        <inclure>41</inclure>
+        <inclure>43</inclure>
+        <inclure>44</inclure>
+    </rubrique>
+
+    <rubrique id="cca_charges" libelle="Charges constatées d'avance" sens="SOLDE_CLOTURE">
+        <inclure>486</inclure>
+    </rubrique>
+
+    <rubrique id="vmp" libelle="Valeurs Mobilières de Placement (VMP)" sens="SOLDE_CLOTURE">
+        <inclure>50</inclure>
+    </rubrique>
+
+    <rubrique id="banques" libelle="Banques" sens="SOLDE_CLOTURE">
+        <inclure>512</inclure>
+    </rubrique>
+
+    <rubrique id="epargne_charges_futures" libelle="Épargne pour charges futures" sens="SOLDE_CLOTURE">
+        <inclure>517</inclure>
+    </rubrique>
+
+    <rubrique id="caisse_wallets" libelle="Caisse &amp; Wallets" sens="SOLDE_CLOTURE">
+        <inclure>53</inclure>
+    </rubrique>
+
+    <rubrique id="deprec_fin" libelle="- Dépréciations des comptes financiers" sens="SOLDE_CLOTURE_PASSIF">
+        <inclure>59</inclure>
+    </rubrique>
+
+    <total
+        id="total_actif_circulant"
+        libelle="= TOTAL ACTIF CIRCULANT &amp; TRÉSORERIE"
+        formule="creances_tiers + cca_charges + vmp + banques + epargne_charges_futures + caisse_wallets - deprec_fin"
+        niveau="sous_total"
+    />
+
+    <total
+        id="total_actif"
+        libelle="= TOTAL ACTIF"
+        formule="total_actif_immo + total_actif_circulant"
+        niveau="final"
+    />
+
+    <!-- ==================== PARTIE 2 : PASSIF ==================== -->
+    <section libelle="PASSIF — 1. CAPITAUX PROPRES &amp; PROVISIONS" />
+
+    <rubrique id="capital_reserves" libelle="Capital, patrimoine initial &amp; réserves" sens="SOLDE_CLOTURE_PASSIF">
+        <inclure>10</inclure>
+    </rubrique>
+
+    <rubrique id="report_a_nouveau" libelle="Report à nouveau (créditeur / débiteur)" sens="SOLDE_CLOTURE_PASSIF">
+        <inclure>11</inclure>
+    </rubrique>
+
+    <rubrique id="resultat_exercice" libelle="Résultat de l'exercice (calculé à date)" sens="RESULTAT_PERIODE">
+        <inclure>12</inclure>
+        <inclure>7</inclure>
+        <inclure>6</inclure>
+    </rubrique>
+
+    <total
+        id="total_capitaux_propres"
+        libelle="= TOTAL CAPITAUX PROPRES"
+        formule="capital_reserves + report_a_nouveau + resultat_exercice"
+        niveau="sous_total"
+    />
+
+    <rubrique id="provisions" libelle="Provisions pour risques et charges" sens="SOLDE_CLOTURE_PASSIF">
+        <inclure>15</inclure>
+    </rubrique>
+
+    <section libelle="PASSIF — 2. DETTES" />
+
+    <rubrique id="emprunts" libelle="Emprunts et dettes assimilées (164 &amp; 168)" sens="SOLDE_CLOTURE_PASSIF">
+        <inclure>16</inclure>
+    </rubrique>
+
+    <rubrique id="dettes_fournisseurs" libelle="Dettes fournisseurs et tiers" sens="SOLDE_CLOTURE_PASSIF">
+        <inclure>40</inclure>
+    </rubrique>
+
+    <rubrique id="comptes_courants_associes" libelle="Comptes courants d'associés" sens="SOLDE_CLOTURE_PASSIF">
+        <inclure>455</inclure>
+    </rubrique>
+
+    <rubrique id="dividendes_a_payer" libelle="Dividendes à payer" sens="SOLDE_CLOTURE_PASSIF">
+        <inclure>457</inclure>
+    </rubrique>
+
+    <rubrique id="pca_produits" libelle="Produits constatés d'avance" sens="SOLDE_CLOTURE_PASSIF">
+        <inclure>487</inclure>
+    </rubrique>
+
+    <total
+        id="total_dettes"
+        libelle="= TOTAL DETTES"
+        formule="emprunts + dettes_fournisseurs + comptes_courants_associes + dividendes_a_payer + pca_produits"
+        niveau="sous_total"
+    />
+
+    <total
+        id="total_passif"
+        libelle="= TOTAL PASSIF"
+        formule="total_capitaux_propres + provisions + total_dettes"
+        niveau="final"
+    />
+
+    <!-- CONTRÔLE D'ÉQUILIBRE : VÉRIFIE QUE TOTAL ACTIF == TOTAL PASSIF -->
+    <perimetre_controle
+        total_cible="total_actif"
+        total_reference="total_passif"
+        libelle="Équilibre du Bilan (TOTAL ACTIF vs TOTAL PASSIF)"
+    />
+</etat_financier>

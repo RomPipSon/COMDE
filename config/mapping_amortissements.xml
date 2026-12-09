@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+================================================================================
+CONFIGURATION DU MAPPING DES AMORTISSEMENTS (COMPTES 21xxx -> 28xxx / 68100)
+================================================================================
+ÉCRANS ET FONCTIONS ALIMENTÉS PAR CE FICHIER :
+  * Menu 1.5.1 : Gestion de l'actif -> Immobilisations corporelles (écran IMO)
+                 -> modules/comptabilite/immobilisations_data.py
+  * Menu 4.1   : Plan de comptes -> Création automatique du compte 28xxx lors de
+                 l'ajout d'un compte 21xxx (5 chiffres)
+                 -> modules/plan_comptable/comptes_data.py
+  * Menu 5.4   : Clôture d'exercice -> Génération automatique de l'écriture
+                 d'inventaire des dotations aux amortissements (68100 / 28xxx)
+                 -> ui/exercices_ui/cloture_menu.py
+================================================================================
+
+GUIDE DE PERSONNALISATION DES BALISES XML
+=========================================
+Ce fichier associe chaque compte d'immobilisation corporelle (classe 21, 5
+chiffres) à son compte d'amortissement cumulé (classe 28, sens Crédit) et à son
+compte de dotation aux amortissements (classe 68, sens Débit).
+
+Il est mis à jour AUTOMATIQUEMENT lorsqu'un nouveau compte 21xxx (5 chiffres)
+est créé dans le Plan de comptes :
+  - Règle PCG par défaut : "28" + les 3 chiffres qui suivent le "2"
+    (exemple : 21860 -> 28186).
+  - En cas de collision (compte 28xxx déjà existant ou déjà mappé, par exemple
+    création de 21821 alors que 28182 est déjà attribué à 21820) : le logiciel
+    attribue automatiquement le premier numéro 28xxx disponible (Option 3b)
+    afin de conserver un compte d'amortissement distinct par compte 21xxx.
+
+1. BALISE RACINE : <mapping_amortissements compte_dotation_defaut="68100">
+   - compte_dotation_defaut : Compte de charge (classe 68) utilisé par défaut
+                              au Débit lors de l'écriture d'inventaire de
+                              clôture si l'attribut compte_dotation est omis
+                              sur une balise <association>.
+
+2. BALISE <association ... /> (une par compte d'immobilisation 21xxx) :
+   Attributs obligatoires :
+   - compte_immo     : Numéro du compte d'immobilisation (5 chiffres, ex. "21820").
+   - compte_amort    : Numéro du compte d'amortissement correspondant au Crédit
+                       (5 chiffres, ex. "28182").
+   Attributs facultatifs :
+   - compte_dotation : Numéro du compte de dotation au Débit (par défaut :
+                       valeur de compte_dotation_defaut, soit "68100").
+   - libelle         : Libellé indicatif facilitant la lecture humaine du fichier.
+
+EXEMPLE D'AJOUT MANUEL :
+   <association
+       compte_immo="21860"
+       compte_amort="28186"
+       compte_dotation="68100"
+       libelle="Matériel de jardin"
+   />
+================================================================================
+-->
+<mapping_amortissements compte_dotation_defaut="68100">
+    <association compte_immo="21300" compte_amort="28130" compte_dotation="68100" libelle="Constructions" />
+    <association compte_immo="21500" compte_amort="28150" compte_dotation="68100" libelle="Matériel et outillage" />
+    <association compte_immo="21820" compte_amort="28182" compte_dotation="68100" libelle="Véhicules" />
+    <association compte_immo="21830" compte_amort="28183" compte_dotation="68100" libelle="Matériel Hitech" />
+    <association compte_immo="21840" compte_amort="28184" compte_dotation="68100" libelle="Mobilier" />
+    <association compte_immo="21850" compte_amort="28185" compte_dotation="68100" libelle="Electroménager" />
+</mapping_amortissements>

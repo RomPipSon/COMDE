@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+================================================================================
+CONFIGURATION DU TABLEAU DE BORD (BUDGETS SURVEILLÉS & CONTRÔLES COMPTABLES)
+================================================================================
+ÉCRAN ET MODULES ALIMENTÉS PAR CE FICHIER :
+  * Menu 3.5 (ou raccourci [²/F2]) : Tableau de bord synthétique (écran TDB)
+             -> modules/analyse/tableau_bord_data.py
+             -> modules/analyse/controles_compta_data.py
+             -> ui/analyse_ui/tableau_bord_ui.py
+================================================================================
+
+GUIDE DE PERSONNALISATION DES BALISES XML
+=========================================
+Ce fichier vous permet de personnaliser les postes budgétaires suivis sur le
+mois en cours ainsi que les contrôles d'anomalies affichés sur le Tableau de
+bord, sans toucher au code Python.
+Après toute modification, appuyez sur [R] dans l'écran TDB pour recharger à chaud.
+
+1. SECTION <budgets_surveilles seuil_alerte_pct="85">
+   - seuil_alerte_pct (facultatif, défaut : 85) :
+     Pourcentage global de consommation à partir duquel la ligne passe en JAUNE
+     (avant de passer en ROUGE en cas de dépassement > 100 %).
+
+   Balises enfants <poste ... /> :
+   - compte (obligatoire) :
+       * Une RACINE (1 à 4 chiffres, ex. "60", "606") : agrège automatiquement
+         tous les comptes imputables commençant par ce préfixe.
+       * Un COMPTE IMPUTABLE (5 chiffres, ex. "60610") : suit ce compte précis.
+       * Plusieurs comptes ou racines séparés par des virgules (ex. "643,644") :
+         regroupe l'ensemble sans double comptage sous un même libellé.
+   - libelle (facultatif) :
+       * Intitulé personnalisé affiché sur le Tableau de bord (utile pour un
+         regroupement ou un nom plus court/parlant).
+       * Si omis, le libellé est chargé automatiquement depuis le Plan de comptes.
+   - exclure (facultatif) :
+       * Un ou plusieurs comptes (5 chiffres) ou racines séparés par des virgules
+         à exclure du calcul (ex. compte="606" exclure="60644").
+   - seuil_alerte_pct (facultatif) : surcharge le seuil global pour ce poste.
+   - actif (facultatif, "1" ou "0", défaut : "1") : mettre "0" pour masquer
+     temporairement un poste sans supprimer la ligne.
+
+2. SECTION <tresorerie_du_pire exclure_dettes="455" />
+   Paramètre le calcul du bloc "2. TRÉSORERIE DU PIRE" :
+   - exclure_dettes (facultatif) :
+       * Un ou plusieurs comptes tiers (5 chiffres) ou racines (1 à 4 chiffres)
+         séparés par des virgules à exclure du total "Dettes tiers" (ex. "455"
+         pour exclure les comptes courants d'associés 455xx, ou "455,40181").
+
+3. SECTION <soldes_suivis>
+   Suit l'évolution du solde d'agrégats de comptes (épargne, placements,
+   emprunts...) entre l'ouverture de l'exercice ([AN]) et le solde actuel.
+   Mêmes attributs que <budgets_surveilles> :
+   - compte  (obligatoire) : racine, compte 5 chiffres ou liste séparée par virgules.
+   - exclure (facultatif)  : comptes/racines à exclure.
+   - libelle (facultatif)  : intitulé personnalisé (sinon Plan de comptes).
+   - actif   (facultatif)  : "1" ou "0" (défaut : "1").
+
+4. SECTION <controles>
+   Active, désactive ou paramètre chaque contrôle enregistré dans
+   modules/analyse/controles_compta_data.py.
+   Balises enfants <controle ... /> :
+   - id    (obligatoire) : identifiant du contrôle dans REGISTRE_CONTROLES :
+       * comptes_a_lenvers           : comptes imputables dont le solde contredit
+                                       le sens naturel (D/C) du plan de comptes.
+                                       Param : ignorer="471,580" (préfixes).
+       * echeances_tiers_depassees   : créances / dettes non lettrées échues.
+       * comptes_attente_471         : comptes d'attente (471xx) non soldés.
+       * abonnements_en_retard       : échéances d'abonnements A_VENIR dépassées.
+       * pieces_desequilibrees       : pièces comptables dont Débit != Crédit.
+       * virements_internes_580      : comptes de virements internes (580xx) non soldés.
+       * suspens_bancaires_anciens   : écritures 512 non rapprochées > X jours (jours="45").
+       * releves_ofx_en_attente      : lignes OFX non rapprochées > X jours (jours="30").
+       * doublons_potentiels_journal : pièces courantes identiques à ± X jours (jours="1").
+       * resultat_non_affecte        : solde non nul sur 12000/12900 hors clôture.
+       * integrite_imputations       : dates hors exercice, pièces vides, comptes invalides/racines.
+       * tiers_a_lettrer             : tiers soldés à 0,00 € avec mouvements non lettrés.
+       * tiers_sans_echeance         : mouvements tiers ouverts sans date d'échéance.
+       * concordance_banque_obsolete : contrôle concordance absent, non conforme ou > X jours (jours="60").
+       * immobilisations_coherence   : comptes 21xxx sans fiche ou plan amort. incohérent.
+       * rupture_sequence_pieces     : trous non tracés en audit dans num_piece (FEC).
+       * equilibre_bilan_global          : vérification Total Actif == Total Passif à 0,00 €.
+       * rapatriement_enveloppes_livret  : alerte si le transfert net livret <-> CC >= seuil XML (100 €).
+       * derives_budget_imputation       : gros écarts Réalisé vs Budget (seuil_pct="100", seuil_euros="100", seuil_hors_budget="150").
+       * imputations_tiers_atypiques     : écritures où un tiers (hors Divers) est imputé sur un compte isolé inhabituel (min_habituels="3").
+       * mouvements_sans_tiers           : mouvements courants (classes 4, 6 et 7) sans tiers renseigné sur l'exercice.
+       * budget_vs_abonnements           : vérifie que le budget annuel effectif couvre les échéances d'abonnements.
+       * alignement_budget_tresorerie    : vérifie le bouclage Budget <-> Échéanciers <-> Trésorerie réelle.
+       * paies_en_attente                : alerte si une fiche de paie mensuelle attend son import PDF ou validation.
+       * bareme_ir_obsolete              : rappelle d'actualiser le barème IR (config/impot_revenu.xml) pour l'exercice actif.
+       * emprunts_plan_pluriannuel       : vérifie que l'à-nouveau [AN] des emprunts 16* correspond au capital restant du plan XML (tolerance_euros="0.05").
+       * tresorerie_courante_previsionnelle : alerte si le budget 12 mois + reliquats fait passer la trésorerie courante (512/53 hors 517) sous seuil_euros="0".
+   - actif (facultatif, "1" ou "0", défaut : "1") : "0" désactive le contrôle.
+
+   Tout attribut supplémentaire posé sur <controle .../> est transmis tel quel
+   dans le dictionnaire `params` de la fonction de contrôle correspondante.
+================================================================================
+-->
+<tableau_bord>
+    <tresorerie_du_pire exclure_dettes="455" />
+
+    <budgets_surveilles seuil_alerte_pct="85">
+        <poste compte="605"               libelle="Equipement, travaux, décoration" actif="1" />
+        <poste compte="606" exclure="60644" libelle="Alimentaire"                   actif="1" />
+        <poste compte="641" exclure="64130" libelle="Santé"                         actif="1" />
+        <poste compte="643"               libelle="Loisirs"                         actif="1" />
+        <poste compte="64210"             libelle="Carburants"                      actif="1" />
+        <poste compte="644"               libelle="Vacances"                        actif="1" />
+        <poste compte="645"               libelle="Habillement"                     actif="1" />
+        <poste compte="646"               libelle="Beauté"                          actif="1" />
+        <poste compte="65121,65122,65123" libelle="Frais enfants"                   actif="1" />
+        <poste compte="69"                libelle="Cadeaux aux tiers"               actif="1" />
+    </budgets_surveilles>
+
+    <soldes_suivis>
+        <poste compte="27110" libelle="Epargne de précaution" actif="1" />
+        <poste compte="27140" libelle="Moto" actif="1" />
+    </soldes_suivis>
+
+    <controles>
+        <controle id="comptes_a_lenvers"           actif="1" ignorer="471,580" />
+        <controle id="echeances_tiers_depassees"   actif="1" />
+        <controle id="comptes_attente_471"         actif="1" />
+        <controle id="abonnements_en_retard"       actif="1" />
+        <controle id="pieces_desequilibrees"       actif="1" />
+        <controle id="virements_internes_580"      actif="1" />
+        <controle id="suspens_bancaires_anciens"   actif="1" jours="45" />
+        <controle id="releves_ofx_en_attente"      actif="1" jours="30" />
+        <controle id="doublons_potentiels_journal" actif="1" jours="1" />
+        <controle id="resultat_non_affecte"        actif="1" />
+        <controle id="integrite_imputations"       actif="1" />
+        <controle id="tiers_a_lettrer"             actif="1" />
+        <controle id="tiers_sans_echeance"         actif="1" />
+        <controle id="concordance_banque_obsolete" actif="1" jours="60" />
+        <controle id="immobilisations_coherence"   actif="1" />
+        <controle id="rupture_sequence_pieces"        actif="1" />
+        <controle id="equilibre_bilan_global"         actif="1" />
+        <controle id="rapatriement_enveloppes_livret" actif="1" />
+        <controle id="derives_budget_imputation"      actif="1" seuil_pct="100" seuil_euros="100" seuil_hors_budget="150" />
+        <controle id="imputations_tiers_atypiques"    actif="1" min_habituels="3" />
+        <controle id="mouvements_sans_tiers"          actif="1" />
+        <controle id="budget_vs_abonnements"          actif="1" tolerance_euros="5" />
+        <controle id="alignement_budget_tresorerie"   actif="1" />
+        <controle id="paies_en_attente"                   actif="1" />
+        <controle id="bareme_ir_obsolete"                 actif="1" />
+        <controle id="emprunts_plan_pluriannuel"          actif="1" tolerance_euros="0.05" />
+        <controle id="tresorerie_courante_previsionnelle" actif="1" seuil_euros="0" />
+    </controles>
+</tableau_bord>

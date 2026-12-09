@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+================================================================================
+CONFIGURATION DU MAPPING PAIE FONCTIONNAIRES (DGFIP / ENSAP — FORMAT PAY18E)
+================================================================================
+ÉCRAN ET MODULES ALIMENTÉS PAR CE FICHIER :
+  * Menu 4.1   : Échéanciers : abonnements et paies -> Touche [P] Paie (Masque XML / Import PDF)
+                 -> modules/comptabilite/paie_data.py
+                 -> ui/comptabilite_ui/abonnements_ui.py
+  * Menu 3.4   : Tableau de bord (contrôle 'paies_en_attente')
+                 -> modules/analyse/controles_compta_data.py
+================================================================================
+
+PRINCIPE COMPTABLE :
+  - Chaque <regle> associe un ou plusieurs codes PAY18E (6 chiffres) à un compte
+    du Plan de comptes (5 chiffres) et un sens comptable strict (DEBIT / CREDIT).
+  - Pour les mutuelles / prévoyances (61610, 61620), on débite le montant BRUT
+    et on crédite la participation employeur sur le MÊME compte : solde net
+    exact sans aucune perte d'information, 100 % aligné avec le Budget et la
+    Trésorerie.
+  - Le compte bancaire (512xx, détecté via l'IBAN du PDF ou compte_banque_defaut)
+    est débité du NET À PAYER exact.
+  - Le compte résiduel (70110) est crédité du solde d'équilibre automatique
+    (Total Débits - Autres Crédits), absorbant automatiquement toutes les primes,
+    retenues PC/CSG/CRDS/RAFP et futures évolutions DGFIP.
+
+ATTRIBUTS D'UNE BALISE <regle ... /> :
+  - id              : Identifiant unique de la règle.
+  - codes           : Liste de codes PAY18E (6 chiffres) séparés par des virgules.
+  - colonne         : Colonne du bulletin à lire : "A_PAYER" ou "A_DEDUIRE".
+  - compte          : Compte comptable cible (5 chiffres).
+  - sens            : "DEBIT" ou "CREDIT".
+  - libelle_compte  : Libellé proposé si le compte doit être créé à la volée.
+  - libelle_masque  : Intitulé affiché dans le masque de saisie manuelle [P] -> [1].
+  - sens_naturel    : "D" ou "C" (utilisé si création du compte à la volée).
+  - ponctuel        : "1" si l'élément est ponctuel (ex. forfait télétravail),
+                      permettant de l'exclure en option du modèle 12 mois.
+================================================================================
+-->
+<mapping_paie>
+    <parametres
+        compte_banque_defaut="51210"
+        compte_traitement_residuel="70110"
+        libelle_traitement_residuel="Traitement Avant PREV MUT et PAS"
+        moyen_paiement="Virement"
+        jour_paiement_defaut="26"
+    />
+
+    <regles>
+        <!-- Impôt sur le revenu prélevé à la source (PAS) -->
+        <regle
+            id="pas_impot"
+            codes="558000"
+            colonne="A_DEDUIRE"
+            compte="63510"
+            sens="DEBIT"
+            libelle_compte="Impôt sur le revenu"
+            libelle_masque="Impôt sur le revenu prélevé à la source (PAS)"
+            sens_naturel="D"
+            ponctuel="0"
+        />
+
+        <!-- Mutuelle Santé (ALAN) : cotisation salariale brute au Débit -->
+        <regle
+            id="mutuelle_brut"
+            codes="720376,720377,720378,720379"
+            colonne="A_DEDUIRE"
+            compte="61620"
+            sens="DEBIT"
+            libelle_compte="Mutuelle Santé (ALAN)"
+            libelle_masque="Mutuelle Santé ALAN — Cotisation salariale brute"
+            sens_naturel="D"
+            ponctuel="0"
+        />
+
+        <!-- Mutuelle Santé (ALAN) : participation employeur PSC au Crédit du même 61620 -->
+        <regle
+            id="mutuelle_remb"
+            codes="202483"
+            colonne="A_PAYER"
+            compte="61620"
+            sens="CREDIT"
+            libelle_compte="Mutuelle Santé (ALAN)"
+            libelle_masque="Mutuelle Santé ALAN — Participation employeur (PSC)"
+            sens_naturel="D"
+            ponctuel="0"
+        />
+
+        <!-- Prévoyance (GMF) : cotisation salariale brute au Débit -->
+        <regle
+            id="prevoyance_brut"
+            codes="730187"
+            colonne="A_DEDUIRE"
+            compte="61610"
+            sens="DEBIT"
+            libelle_compte="Prévoyance (GMF)"
+            libelle_masque="Prévoyance GMF — Cotisation salariale brute"
+            sens_naturel="D"
+            ponctuel="0"
+        />
+
+        <!-- Prévoyance (GMF) : participation employeur au Crédit du même 61610 -->
+        <regle
+            id="prevoyance_remb"
+            codes="202510"
+            colonne="A_PAYER"
+            compte="61610"
+            sens="CREDIT"
+            libelle_compte="Prévoyance (GMF)"
+            libelle_masque="Prévoyance GMF — Participation employeur"
+            sens_naturel="D"
+            ponctuel="0"
+        />
+
+        <!-- Remboursement Domicile-Travail (Navigo) : produit dédié -->
+        <regle
+            id="remb_navigo"
+            codes="200039"
+            colonne="A_PAYER"
+            compte="70810"
+            sens="CREDIT"
+            libelle_compte="Remboursement Navigo"
+            libelle_masque="Remboursement transport (Navigo)"
+            sens_naturel="C"
+            ponctuel="0"
+        />
+
+        <!-- Forfait télétravail : produit dédié (marqué ponctuel pour pouvoir l'exclure du modèle 12m si souhaité) -->
+        <regle
+            id="forfait_teletravail"
+            codes="200042"
+            colonne="A_PAYER"
+            compte="70820"
+            sens="CREDIT"
+            libelle_compte="Forfait télétravail"
+            libelle_masque="Forfait télétravail"
+            sens_naturel="C"
+            ponctuel="1"
+        />
+    </regles>
+</mapping_paie>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+================================================================================
+CONFIGURATION DU SUIVI DE L'IMPÔT SUR LE REVENU (BARÈME & PLAFONDS)
+================================================================================
+ÉCRAN ET MODULES ALIMENTÉS PAR CE FICHIER :
+  * Menu 3.6 : Suivi de l'impôt sur le revenu (écran IMP)
+               -> modules/analyse/impot_revenu_data.py
+               -> ui/analyse_ui/impot_revenu_ui.py
+================================================================================
+
+NOTE IMPORTANTE — MISE À JOUR ANNUELLE :
+  Le barème progressif de l'impôt sur le revenu et les plafonds de déduction
+  (abattement 10 %, pension alimentaire enfant majeur) évoluent chaque année
+  avec la Loi de Finances.
+  -> Vérifiez et mettez à jour ce fichier (ou utilisez [P] Paramètres fiscaux
+     dans l'écran IMP) après chaque vote de la Loi de Finances.
+  -> Un bandeau de rappel automatique s'affiche dans l'écran IMP si
+     `revenus_annee` est inférieur à l'exercice actif.
+
+ATTRIBUTS DE <parametres ... /> :
+  - annee_bareme           : Année d'imposition du barème (ex. 2027 pour revenus 2026).
+  - revenus_annee          : Année de perception des revenus couverts (ex. 2026).
+  - date_maj               : Date de dernière mise à jour (JJ/MM/AAAA).
+  - nb_parts               : Nombre de parts fiscales du foyer (ex. 2.0, 2.5, 3.0).
+  - abattement_10pct       : "1" pour appliquer l'abattement forfaitaire 10 %, "0" pour frais réels.
+  - abattement_min         : Plancher annuel d'abattement 10 % par déclarant (ex. 504 €).
+  - abattement_max         : Plafond annuel d'abattement 10 % par déclarant (ex. 14426 €).
+  - frais_reels            : Montant total de frais réels si abattement_10pct="0".
+  - prefixe_pensions       : Préfixe comptable des pensions alimentaires (6511 -> inclut 6511x, exclut 6512x).
+  - plafond_pension_enfant : Plafond annuel légal par enfant majeur (ex. 6855 € ; 0 = illimité / enfant mineur).
+  - compte_pas             : Compte comptable du PAS prélevé à la source (ex. 63510).
+================================================================================
+-->
+<impot_revenu>
+    <parametres
+        annee_bareme="2028"
+        revenus_annee="2027"
+        date_maj="04/12/2026"
+        nb_parts="2.0"
+        abattement_10pct="1"
+        abattement_min="504"
+        abattement_max="14426"
+        frais_reels="0"
+        prefixe_pensions="6511"
+        plafond_pension_enfant="6855"
+        compte_pas="63510"
+    />
+
+    <!-- Barème progressif par part (revenus 2027 / barème 2028 — base dernières tranches connues, à ajuster après vote LF) -->
+    <bareme>
+        <tranche min="0"      max="11844"  taux="0"  />
+        <tranche min="11844"  max="30200"  taux="11" />
+        <tranche min="30200"  max="86353"  taux="30" />
+        <tranche min="86353"  max="185737" taux="41" />
+        <tranche min="185737" max=""       taux="45" />
+    </bareme>
+
+    <!-- Présets proposés dans l'écran [A] Ajouter une charge déductible / réduction d'impôt -->
+    <types_avantages>
+        <avantage id="don_66"       type="REDUCTION_IMPOT"  taux="66"  libelle="Don association intérêt général (66 %)" />
+        <avantage id="don_75"       type="REDUCTION_IMPOT"  taux="75"  libelle="Don organisme aide aux personnes (75 %)" />
+        <avantage id="emploi_50"    type="REDUCTION_IMPOT"  taux="50"  libelle="Emploi à domicile / Garde d'enfant (50 %)" />
+        <avantage id="syndicat_66"  type="REDUCTION_IMPOT"  taux="66"  libelle="Cotisation syndicale (66 %)" />
+        <avantage id="deduc_100"    type="DEDUCTION_REVENU" taux="100" libelle="Charge déductible du revenu / PER (100 %)" />
+    </types_avantages>
+</impot_revenu>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<menus>
+    <menu code="1" libelle="TENUE DE LA COMPTABILITÉ">
+        <menu code="1" libelle="SAISIE &amp; JOURNAL">
+            <item code="1" libelle="Saisie et consultation du journal" action="JOURNAL_SAISIE" />
+            <item code="2" libelle="Enveloppes livret &amp; rapatriements" action="ENVELOPPES_LIVRET" />
+        </menu>
+        <menu code="2" libelle="ÉTATS COMPTABLES">
+            <item code="1" libelle="Grand livre des comptes" action="GRAND_LIVRE" />
+            <item code="2" libelle="Balance générale" action="BALANCE_GEN" />
+        </menu>
+        <menu code="3" libelle="SUIVI DES TIERS">
+            <item code="1" libelle="Référentiel des tiers, soldes et lettrage" action="SUIVI_TIERS" />
+            <item code="2" libelle="Échéancier global des créances et dettes" action="TIERS_ECHEANCIER" />
+            <item code="3" libelle="Analyse et suivi des tiers (classes 4, 6 et 7)" action="TIERS_ANALYSE" />
+        </menu>
+        <menu code="4" libelle="GESTION DE L'ACTIF">
+            <item code="1" libelle="Immobilisations corporelles et amortissements" action="ACTIF_IMMO_CORP" />
+        </menu>
+    </menu>
+
+    <menu code="2" libelle="TRÉSORERIE &amp; RAPPROCHEMENT BANCAIRE">
+        <item code="1" libelle="Gestion des comptes bancaires (IBAN)" action="BANQUE_COMPTES" />
+        <item code="2" libelle="Importation de relevés bancaires (OFX)" action="BANQUE_IMPORT" />
+        <item code="3" libelle="Rapprochement bancaire" action="BANQUE_RAPPRO" />
+        <item code="4" libelle="État et contrôle du rapprochement" action="BANQUE_CONTROLE" />
+    </menu>
+
+    <menu code="3" libelle="ANALYSE FINANCIÈRE">
+        <item code="1" libelle="Tableau de financement (Flux de trésorerie)" action="ANALYSE_FINANCEMENT" />
+        <item code="2" libelle="Compte de résultat" action="ANALYSE_COMPTE_RESULTAT" />
+        <item code="3" libelle="Bilan comptable (Actif / Passif)" action="ANALYSE_BILAN" />
+        <item code="4" libelle="Tableau de bord synthétique" action="TABLEAU_BORD" />
+        <item code="5" libelle="Édition de la liasse comptable (PDF)" action="ANALYSE_LIASSE_PDF" />
+        <item code="6" libelle="Suivi de l'impôt sur le revenu" action="ANALYSE_IMPOT_REVENU" />
+    </menu>
+
+    <menu code="4" libelle="BUDGET, ÉCHÉANCIERS &amp; SUIVI">
+        <item code="1" libelle="Échéanciers : abonnements et paies" action="ECRITURES_REC" />
+        <item code="2" libelle="Modèle mensuel type (construction &amp; duplication 12 mois)" action="BUDGET_MODELE_TYPE" />
+        <item code="3" libelle="Synthèse 12 mois &amp; affinage mensuel (reports N-1 / ponctuels)" action="BUDGET_SYNTHESE_12M" />
+        <item code="4" libelle="Matrice budgétaire 12 mois (Comptes × Mois &amp; export CSV)" action="BUDGET_MATRICE_12M" />
+        <item code="5" libelle="Décomposition du budget en 5 couches" action="BUDGET_COUCHES" />
+        <item code="6" libelle="Suivi budgétaire (Prévu vs Réalisé)" action="SUIVI_BUDGET" />
+        <item code="7" libelle="Transferts budgétaires &amp; Équilibrage automatique (charges)" action="BUDGET_TRANSFERTS" />
+        <item code="8" libelle="Atterrissage fin d'année (Forecast au 31/12)" action="BUDGET_ATTERRISSAGE" />
+        <item code="9" libelle="Contrôle &amp; Audit d'alignement Budget / Trésorerie" action="BUDGET_CONTROLE_TRESO" />
+    </menu>
+
+    <menu code="5" libelle="PLAN DE COMPTES">
+        <item code="1" libelle="Consultation et maintenance du plan de comptes" action="PLAN_CONSULTE" />
+        <item code="2" libelle="Exportation du plan de comptes (CSV)" action="PLAN_EXPORT" />
+    </menu>
+
+    <menu code="6" libelle="GESTION DES EXERCICES">
+        <item code="1" libelle="Sélection de l'exercice actif" action="EXER_SELECTION" />
+        <item code="2" libelle="Initialisation d'un exercice (clonage)" action="EXER_INITIALISATION" />
+        <item code="3" libelle="Suppression d'un exercice vierge" action="EXER_DESINIT" />
+        <item code="4" libelle="Clôture définitive de l'exercice" action="EXER_CLOTURE" />
+    </menu>
+
+    <menu code="7" libelle="MAITRISE RISQUE ET AUDIT">
+        <item code="1" libelle="Journal d'audit des actions utilisateurs" action="USR_AUDIT" />
+        <item code="2" libelle="Historique et restauration des écritures supprimées" action="AUDIT_SUPPR_ECRITURES" />
+    </menu>
+
+    <menu code="8" libelle="CONFIGURATION">
+        <item code="1" libelle="Sauvegarde locale et cloud (rclone)" action="CONFIG_SAUVEGARDE" />
+        <item code="2" libelle="Paramètres locaux, dossiers et clé USB" action="CONFIG_PARAMETRES_LOCAUX" />
+        <item code="3" libelle="Gestion des comptes utilisateurs" action="USR_GESTION" />
+        <item code="4" libelle="Export / Import des référentiels (Pack XML)" action="CONFIG_REFERENTIELS" />
+    </menu>
+
+    <menu code="9" libelle="DEBUG &amp; SIMULATION">
+        <menu code="1" libelle="DEBUG COMPTABILITÉ &amp; EXERCICES">
+            <item code="1" libelle="Injecter des opérations multi-comptes équilibrées" action="DEBUG_GENERER" />
+            <item code="2" libelle="Purger toutes les écritures de l'exercice actif" action="DEBUG_VIDER" />
+            <item code="3" libelle="Annuler la clôture de l'exercice actif" action="DEBUG_ANNULER_CLOTURE" />
+            <item code="4" libelle="Purger tous les abonnements et échéanciers" action="DEBUG_PURGER_ABONNEMENTS" />
+            <item code="5" libelle="Réinitialiser les échéances d'abonnements (à venir)" action="DEBUG_RESET_ABONNEMENTS" />
+            <item code="6" libelle="Simuler le contrôle d'ouverture à une date choisie" action="DEBUG_SIMULER_OUVERTURE" />
+            <item code="7" libelle="Simuler la date système (session en cours)" action="DEBUG_SIMULER_DATE_SYSTEME" />
+            <item code="8" libelle="Importation Compta Call (pivot CSV)" action="DEBUG_IMPORT_PIVOT" />
+        </menu>
+        <menu code="2" libelle="DEBUG BANQUE &amp; RAPPROCHEMENT">
+            <item code="1" libelle="État des tables et périmètre OFX / comptabilité" action="DEBUG_BANQUE_ETAT" />
+            <item code="2" libelle="Diagnostic du reste de relevé non rapproché" action="DEBUG_BANQUE_DIAG" />
+            <item code="3" libelle="Annuler les rapprochements bancaires (OFX conservés)" action="DEBUG_BANQUE_RESET_RAPPRO" />
+            <item code="4" libelle="Purge totale banque (OFX, contrôles et rapprochements)" action="DEBUG_BANQUE_PURGE_TOTALE" />
+            <item code="5" libelle="Vider les moyens de paiement du journal" action="DEBUG_BANQUE_VIDER_MP" />
+            <item code="6" libelle="Injecter le compte bancaire de référence (config)" action="DEBUG_BANQUE_INJECTER_COMPTE" />
+        </menu>
+        <menu code="3" libelle="DEBUG BUDGET &amp; ANALYSE FINANCIÈRE">
+            <item code="1" libelle="Purger le budget prévisionnel de l'exercice actif" action="DEBUG_PURGER_BUDGET" />
+            <item code="2" libelle="Générer un budget mensuel type + 12 mois de test" action="DEBUG_GENERER_BUDGET" />
+            <item code="3" libelle="Vérifier les fichiers de configuration XML d'Analyse" action="DEBUG_VERIFIER_XML_ANALYSE" />
+        </menu>
+        <item code="4" libelle="Initialiser une base de test réaliste &amp; Défi d'audit" action="DEBUG_INIT_BASE_TEST_REALISTE" />
+        <item code="5" libelle="Réinitialisation complète pour tests (conserve Plan &amp; Banques)" action="DEBUG_RESET_COMPLET_TESTS" />
+        <item code="6" libelle="Remise à zéro complète du logiciel (Usine + arrêt)" action="DEBUG_RESET_USINE" />
+    </menu>
+</menus>

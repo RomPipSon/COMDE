@@ -1,0 +1,17 @@
+{
+  "comptes_bancaires": [
+    {
+      "nom_banque": "BANQUE DEMO",
+      "libelle": "Compte joint",
+      "iban": "FR7630004000010001234567830",
+      "bic": "",
+      "code_banque_ofx": "30004",
+      "numero_compte_ofx": "00012345678",
+      "solde_initial": 0.0,
+      "actif": 1,
+      "liaisons": [
+        "51210"
+      ]
+    }
+  ]
+}

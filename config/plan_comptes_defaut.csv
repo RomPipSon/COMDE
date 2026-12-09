@@ -1,0 +1,310 @@
+COMPTE;ANCIEN_COMPTE;LIBELLE;PARENT;CLASSE;SENS
+1;;COMPTE DE CAPITAUX;;1;C
+10;;CAPITAL ET RESERVES;1;1;C
+10100;101;Patrimoine initial;10;1;C
+10600;106;Réserves;10;1;C
+11;;REPORT A NOUVEAU;1;1;A
+11000;110;RAN Créditeur;11;1;C
+11900;119;RAN Débiteur;11;1;D
+12;;RESULTAT DE L'EXERCICE;1;1;A
+12000;120;Résultat bénéfice;12;1;C
+12900;129;Résultat perte;12;1;D
+15;;PROVISIONS;1;1;C
+15110;1511;Provisions pour investissement;15;1;C
+15120;1512;Provision pour frais de voiture;15;1;C
+15130;1513;Provision pour vacances;15;1;C
+15140;1514;Provisions pour vêtements;15;1;C
+15150;1515;Provision pour cadeaux;15;1;C
+15160;1516;Provisions pour frais des enfants;15;1;C
+15170;1517;Provision pour perte de revenu;15;1;C
+15199;1519;Autres provisions;15;1;C
+16;;EMPRUNT ET DETTES ASSIMILEES;1;1;C
+16411;1611;Emprunt immobilier ALPAF;16;1;C
+16412;1612;Emprunt immobilier BNP;16;1;C
+16499;1619;Emprunt – non utilisé;16;1;C
+16811;1621;Emprunt – ECOPTZ;16;1;C
+16899;1629;Emprunt – non utilisé;16;1;C
+2;;IMMOBILISATION;;2;D
+21;;IMMOBILISATIONS CORPORELLES;2;2;D
+21300;213;Constructions;21;2;D
+21500;215;Matériel et outillage;21;2;D
+21820;2181;Véhicules;21;2;D
+21830;2183;Matériel Hitech;21;2;D
+21840;2184;Mobilier;21;2;D
+21850;2185;Electroménager;21;2;D
+27;;EPARGNE;2;2;D
+27110;2611;Epargne de précaution;27;2;D
+27120;2612;Epargne pour travaux isolation;27;2;D
+27130;2613;ECOPTZ;27;2;D
+27140;2614;Epargne pour portail;27;2;D
+27150;2615;Epargne pour Moto;27;2;D
+27191;2616;Non attribué;27;2;D
+27192;2617;Non attribué;27;2;D
+27199;2619;Non attribué;27;2;D
+28;;AMORTISSEMENTS;2;2;C
+28130;2813;Amortissement constructions;28;2;C
+28150;2815;Amortissement matériel et outillage;28;2;C
+28182;28181;Amortissement véhicules;28;2;C
+28183;28183;Amortissement matériel Hitech;28;2;C
+28184;28184;Amortissement mobilier;28;2;C
+28185;28185;Amortissement électroménager;28;2;C
+4;;TIERS;;4;A
+40;;FOURNISSEURS;4;4;C
+40110;401;Dettes – Membre foyer 1;40;4;C
+40120;402;Dettes – Enfants;40;4;C
+40130;403;Dettes – Membre foyer 2;40;4;C
+40140;404;Dettes – Autre Famille;40;4;C
+40150;405;Dettes – Amis;40;4;C
+40160;406;Dettes – Commerçants / Administrations;40;4;C
+40170;407;Dettes – Membre foyer 3;40;4;C
+40181;408;Dettes – Compte épargne 1;40;4;C
+40182;409;Dettes – Compte épargne 2;40;4;C
+40199;4099;Dettes – Autres Dettes;40;4;C
+41;;CREANCES;4;4;D
+41110;411;Créances – Membre foyer 1;41;4;D
+41120;412;Créances – Enfants;41;4;D
+41130;413;Créances – Membre foyer 2;41;4;D
+41140;414;Créances – Autre Famille;41;4;D
+41150;415;Créances – Amis;41;4;D
+41160;416;Créances – Commerçants;41;4;D
+41170;417;Créances – Membre foyer 3;41;4;D
+41181;418;Créances – Compte épargne 1;41;4;D
+41182;419;Créances – Compte épargne 2;41;4;D
+41199;4199;Créances – Autres Créanciers;41;4;D
+43;;SECURITE SOCIALE;4;4;D
+43100;431;Créances – Sécurité Sociale;43;4;D
+43700;432;Créance – Mutuelle Santé;43;4;D
+44;;ETAT;4;4;D
+44100;441;Créances – Traitement non versées;44;4;D
+44200;442;Créance – Frais Professionnels;44;4;D
+44899;443;Créances – Autre créances;44;4;D
+45;;COMPTE COURANT ASSOCIES;4;4;C
+45510;4551;Compte courant associé Romain;45;4;C
+45520;4552;Compte courant associé Lili;45;4;C
+48;;COMPTES DE REGULARISARION;4;4;D
+48600;486;Charges constatées d’avance;48;4;D
+48700;487;Produits constatés d’avance;48;4;D
+5;;COMPTES FINANCIERS;;5;D
+50;;VMP;5;5;D
+50310;501;VMP – CTO Boursorama;50;5;D
+50399;502;Autre VMP;50;5;D
+51;;BANQUES ET ETABLISSMENTS FINANCIERS;5;5;D
+512;;BANQUES;51;5;D
+51210;5121;CCJ BNP;512;5;D
+51220;5122;Revolut Romain Vacances;512;5;D
+51240;5124;Excédent de trésorerie;512;5;D
+51291;5123;Non attribué;512;5;D
+51299;5129;Autres comptes bancaires;512;5;D
+517;;EPARGNE POUR CHARGES FUTURES;51;5;D
+51710;2621;Epargne – Entretien voiture;517;5;D
+51720;2622;Epargne – Vacances;517;5;D
+51730;2623;Epargne – Vêtements;517;5;D
+51740;2624;Epargne – Cadeaux;517;5;D
+51750;2625;Epargne – Lunette;517;5;D
+51760;2626;Epargne – Frais enfants;517;5;D
+51770;2627;Epargne – Impôts;517;5;D
+51780;2628;Epargne – Coiffeur Lili;517;5;D
+51781;26210;Epargne – Alcool Perthus;517;5;D
+51799;2629;Epargne – Autres;517;5;D
+53;;CAISSE ET WALLET;5;5;D
+53010;531;Porte-monnaie;53;5;D
+53020;532;Paypal;53;5;D
+53030;533;Wallet1;53;5;D
+53099;539;Wallet9;53;5;D
+59;;DEPRECIATION DES COMPTE FINANCIERS;5;5;D
+59000;59;Dépréciation des comptes financiers;59;5;D
+6;;CHARGES;;6;D
+60;;ACHATS;6;6;D
+601;;EAU, GAZ, ELECTRICITE;60;6;D
+60101;6011;Électricité;601;6;D
+60102;6012;Eaux;601;6;D
+60103;6013;Gaz;601;6;D
+605;;MATERIEL, EQUIPEMENT, TRAVAUX;60;6;D
+60501;6051;Petit Matériel et équipement;605;6;D
+60502;6052;Décoration;605;6;D
+60503;6053;Travaux;605;6;D
+60504;6054;Autre Mat, Eq, Trvx;605;6;D
+606;;ALIMENTAIRE ET ALCOOL;60;6;D
+60641;6061;Courses alimentaires;606;6;D
+60642;6062;Cantine;606;6;D
+60643;6063;Alcools;606;6;D
+60644;6064;Alcools Perthus;606;6;D
+60649;6069;Autres courses alimentaires;606;6;D
+61;;SERVICES EXTERIEURS;6;6;D
+61300;613;Loyers versés;61;6;D
+61600;616;Primes d’assurances;61;6;D
+61610;617;Prévoyance (GMF);61;6;D
+61620;618;Mutuelle Santé (ALAN);61;6;D
+62;;AUTRES SERVICES EXTERIEURS;6;6;D
+62200;629;Honoraires (avocat, notaire …);62;6;D
+62510;6241;SNCF Abonnement travail;62;6;D
+62520;6243;RATP Navigo;62;6;D
+62610;6261;Frais postaux;62;6;D
+62620;6262;Téléphonie;62;6;D
+62630;6263;Internet;62;6;D
+62700;627;Service bancaire;62;6;D
+62710;628;Frais de courtage;62;6;D
+62899;6291;Charges diverses;62;6;D
+63;;IMPOTS ET TAXES;6;6;D
+63510;631;Impot sur le revenue;63;6;D
+63520;632;Taxe Foncière;63;6;D
+63799;633;Autres impôts;63;6;D
+64;;CHARGES PERSONNELLES;6;6;D
+641;;SANTE;64;6;D
+64110;6411;Médecin;641;6;D
+64120;6412;Pharmacie;641;6;D
+64130;6413;Lunettes;641;6;D
+64140;6414;Prothèse dentaire;641;6;D
+64150;6415;Analyse et examns;641;6;D
+64199;6419;Autres santé;641;6;D
+642;;VOITURE;64;6;D
+64210;6421;Carburant;642;6;D
+64220;6422;Réparations et entretien voiture;642;6;D
+64230;6423;Péage;642;6;D
+64240;6424;Parkings;642;6;D
+64250;6425;Nettoyage voiture;642;6;D
+64299;6426;Autre voiture;642;6;D
+643;;LOISIRS;64;6;D
+64311;64301;Streaming video (Netflix);643;6;D
+64312;64302;Streaming audio (Spotify);643;6;D
+64313;64303;Presse;643;6;D
+64321;64304;Restaurant;643;6;D
+64322;64305;Bar;643;6;D
+64331;64306;Cinéma, Bowling, Arcade …;643;6;D
+64332;64307;Spectacles (concerts, théatres …);643;6;D
+64333;64308;Musée et expositions;643;6;D
+64341;64309;Livres et BD;643;6;D
+64342;64310;Vinyls, et CD;643;6;D
+64351;64311;Jeux video;643;6;D
+64352;64312;Jeux de société;643;6;D
+64361;64313;Sport;643;6;D
+64362;64314;Cours et abonnements;643;6;D
+64391;64315;Drogues et tabacs;643;6;D
+64399;64319;Autres loisirs;643;6;D
+644;;VACANCES ET ESCAPADES;64;6;D
+64410;64401;Hébergement;644;6;D
+64420;64402;Avion et train;644;6;D
+64430;64403;Location de voiture;644;6;D
+64441;64404;Carburant vacances;644;6;D
+64442;64409;Péages Vacances;644;6;D
+64451;64405;Restaurant en vacances;644;6;D
+64452;64406;Bar en vacances;644;6;D
+64460;64407;Sortie en vacances;644;6;D
+64470;64408;Séjours tout compris;644;6;D
+64499;64419;Autres vacances;644;6;D
+645;;VETEMENTS, CHAUSSURES, BIJOUX;64;6;D
+64510;6451;Habits;645;6;D
+64520;6452;Chaussures;645;6;D
+64530;6453;Manteaux et vestes;645;6;D
+64540;6454;Bijoux, tatouages, piercing;645;6;D
+64599;6455;Autres vêtements;645;6;D
+646;;HYGIENE ET BEAUTE;64;6;D
+64610;6461;Barbier et coiffeur;646;6;D
+64620;6462;Produits cosmétiques;646;6;D
+64630;6463;Esthéticien;646;6;D
+64640;6464;Coiffeur Lili;646;6;D
+64699;6469;Autres hygiène et beauté;646;6;D
+647;;ARGENT DE POCHE;64;6;D
+64710;6471;Argent de poche Romain;647;6;D
+64720;6472;Argent de poche Lili;647;6;D
+65;;PENSION ALIMENT ET DEP ENFANTS;6;6;D
+65111;6511;Pension alimentaire Mailys;65;6;D
+65112;6512;Pension alimentaire Enora;65;6;D
+65113;6513;Pension alimentaire Louise;65;6;D
+65121;6514;Autres Dépenses Mailys;65;6;D
+65122;6515;Autres Dépenses Enora;65;6;D
+65123;6516;Autres Dépenses Louise;65;6;D
+66;;CHARGES FINANCIERES;6;6;D
+66110;661;Remboursements intérêt sur emprunt;66;6;D
+66120;662;Remboursement assurance sur emprunt;66;6;D
+66700;667;Charges nettes sur cession de VMP;66;6;D
+66999;669;Autres charges financières;66;6;D
+67;;CHARGES EXCEPTIONNELLE ET FRAIS PRO;6;6;D
+671;;CHARGES EXCEPTIONNELLES;67;6;D
+67110;6711;Charges exceptionnelles sur opération de gestion;671;6;D
+67120;6712;Amendes;671;6;D
+67130;6713;Aggio bancaires;671;6;D
+67140;;Perte sur écart de caisse;671;6;D
+67190;6719;Autres charges exceptionnelles;671;6;D
+675;;VNC DES IMMOBILISATIONS;67;6;D
+67500;6715;Valeur comptable immo corporelles cédées;675;6;D
+67560;6716;Valeur comptable immo financières cédées;675;6;D
+678;;FRAIS PROFESSIONNELS;67;6;D
+67810;6731;FP Hébergement;678;6;D
+67820;6732;FP Restauration;678;6;D
+67831;6733;FP Essence;678;6;D
+67832;6734;FP Parking;678;6;D
+67833;6735;FP Péage;678;6;D
+67840;6736;FP Train et Avion;678;6;D
+67850;6737;FP Bar;678;6;D
+67899;6738;Autres Frais Pro;678;6;D
+68;;DOTATIONS AUX AMORTISSEMENTS;6;6;D
+68100;681;Dotations aux AMRT, DEPR, PROV sur immo corporelles;68;6;D
+68120;682;Dotations aux AMRT, DEPR, PROV immo financières;68;6;D
+68600;686;Dotations aux AMRT, DEPR, PROV – Charges financières;68;6;D
+69;;CADEAUX PAYES AUX TIERS;6;6;D
+69110;6911;Cadeaux Mailys;69;6;D
+69120;6912;Cadeaux Enora;69;6;D
+69130;6913;Cadeaux Louise;69;6;D
+69210;6921;Cadeaux Lili;69;6;D
+69220;6922;Cadeaux Famille Lili;69;6;D
+69310;6931;Cadeaux Amélie;69;6;D
+69320;6932;Cadeaux Aurélien;69;6;D
+69330;6933;Cadeaux Eléonore;69;6;D
+69340;6934;Cadeaux Maman;69;6;D
+69350;6935;Cadeaux Papa;69;6;D
+69360;6936;Cadeaux autre famille Romain;69;6;D
+69410;6941;Cadeaux Amis;69;6;D
+69420;6942;Cadeaux Collègues;69;6;D
+69499;6943;Autres Cadeaux faits;69;6;D
+7;;PRODUITS;;7;C
+70;;TRAITEMENTS;7;7;C
+70110;701;Traitement Avant PREV MUT et PAS;70;7;C
+70199;703;Autres traitements;70;7;C
+70810;702;Remboursement Navigo;70;7;C
+70820;704;Forfait télétravail;70;7;C
+74;;REMBOURSEMENT DES FRAIS MEDICAUX;7;7;C
+74110;7411;Remboursement Medecin;74;7;C
+74120;7412;Remboursement Pharmacie;74;7;C
+74130;7413;Remboursement Lunettes;74;7;C
+74140;7414;Remboursement Prothèse dentaire;74;7;C
+74150;7415;Remboursement Analyse et examns;74;7;C
+74199;7419;Autres remboursements santé;74;7;C
+76;;PRODUITS FINANCIERS;7;7;C
+76100;761;Intérêts bancaires;76;7;C
+76200;762;Revenus des immobilisation financières (PEA);76;7;C
+76400;764;Revenus des VMP;76;7;C
+76700;767;Produits nets sur cession des VMP;76;7;C
+76999;769;Autres produits financiers;76;7;C
+77;;PRODUITS EXCEPTIONNELS ET FRAIS PRO;7;7;C
+771;;PRODUITS EXCEPTIONNELS;77;7;C
+77110;7711;Produits exceptionnels sur opération de gestion;771;7;C
+77120;7712;Crédits d’impôts;771;7;C
+77130;7713;Dons et héritages;771;7;C
+77140;;Gain sur écart de caisse;771;7;C
+77199;7719;Autres produits exceptionnels;771;7;C
+775;;PRODUITS SUR CESSION D'IMMO;77;7;C
+77500;7715;Produit sur cession d’immobilisations corporelles;775;7;C
+77560;7716;Produit sur cession d’immobilisations financières;775;7;C
+778;;REMBOUSEMENT DES FRAIS PRO;77;7;C
+77810;7731;Remb FP Hébergement;778;7;C
+77820;7732;Remb FP Restauration;778;7;C
+77831;7733;Remb FP Essence;778;7;C
+77832;7734;Remb FP Parking;778;7;C
+77833;7735;Remb FP Péage;778;7;C
+77840;7736;Remb Train et Avion;778;7;C
+77899;7737;Autres Frais Pro;778;7;C
+78;;REPRISE SUR DOTATION AMORTISSMENTS;7;7;C
+78110;781;Reprise sur AMRT, DEPR, PROV immo corporelles;78;7;C
+78120;782;Reprise sur AMRT, DEPR, PROV immo financières;78;7;C
+78600;786;Reprise sur AMRT, DEPR, PROV - Produits financiers;78;7;C
+79;;CADEAUX RECUS DE TIERS;7;7;C
+79110;7911;Cadeaux reçus des enfants;79;7;C
+79210;7921;Cadeaux reçus de Lili ou de Romain;79;7;C
+79220;7922;Cadeau reçus famille Lili;79;7;C
+79310;7931;Cadeau reçus Mimi et Bibi;79;7;C
+79320;7932;Cadeaux reçus Papa et Maman;79;7;C
+79391;7933;Autres cadeaux famille Romain;79;7;C
+79420;7941;Cadeaux reçus Amis;79;7;C
+79430;7942;Cadeaux reçus Collègues;79;7;C
+79499;7943;Autre Cadeaux reçus;79;7;C

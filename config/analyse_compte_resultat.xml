@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+================================================================================
+CONFIGURATION DU COMPTE DE RÉSULTAT (CLASSES 6 & 7)
+================================================================================
+ÉCRAN ET FONCTION ALIMENTÉS PAR CE FICHIER :
+  * Menu 3.2 : Compte de résultat (écran CDR)
+               -> modules/analyse/compte_resultat_data.py
+================================================================================
+
+GUIDE DE PERSONNALISATION DES BALISES XML
+=========================================
+Ce fichier pilote intégralement le calcul et l'affichage du Compte de Résultat
+sans avoir à toucher au code Python. Après modification manuelle, appuyez sur
+la touche [R] dans l'écran pour recharger instantanément le fichier.
+
+1. BALISE RACINE : <etat_financier id="..." titre="..." sous_titre="...">
+   - id         : Identifiant technique de l'état ("analyse_compte_resultat").
+   - titre      : Titre affiché dans l'en-tête Curses.
+   - sous_titre : Sous-titre informatif facultatif.
+
+2. BALISE <section libelle="..." />
+   - Affiche un bandeau de séparation visuel (non calculé) pour structurer
+     l'état (ex. "1. EXPLOITATION", "2. FINANCIER", "3. EXCEPTIONNEL").
+
+3. BALISE <rubrique id="..." libelle="..." sens="...">
+   Calcule une ligne à partir des mouvements comptables courants de la période
+   (les écritures d'OUVERTURE [AN] et de CLOTURE [CL] sont toujours exclues).
+   Attributs obligatoires :
+   - id      : Identifiant unique (sans espaces) utilisé dans les <total>.
+   - libelle : Intitulé affiché à l'écran.
+   - sens    : Règle de calcul :
+       * CREDIT_MOINS_DEBIT : Somme(Crédit - Débit) -> pour les PRODUITS (cl. 7).
+       * DEBIT_MOINS_CREDIT : Somme(Débit - Crédit) -> pour les CHARGES (cl. 6).
+       * CREDIT_ONLY / DEBIT_ONLY : un seul côté si besoin spécifique.
+
+   Sous-balises de périmètre :
+   - <inclure>PREFIXE</inclure> : inclut tout compte commençant par PREFIXE
+     (ex. <inclure>64</inclure> couvre 641, 642, 643, ..., 647).
+   - <exclure>PREFIXE</exclure> : exclut un sous-compte d'un <inclure> large
+     (ex. <inclure>68</inclure> avec <exclure>686</exclure> pour isoler les
+     dotations financières en section Financier).
+   - <exclure_si_piece_contient>PREFIXE</exclure_si_piece_contient> :
+     ignore le mouvement si la même pièce comptable contient ce préfixe.
+
+4. BALISE <total id="..." libelle="..." formule="..." niveau="sous_total|final" />
+   Calcule un sous-total de façon sécurisée (+ et - uniquement via AST en Decimal)
+   en combinant les id des <rubrique> et <total> définis AU-DESSUS.
+   Exemple : formule="total_produits_expl - total_charges_expl"
+
+5. BALISE <perimetre_controle total_cible="..." sens="..." libelle="...">
+   Contrôle automatique de complétude : compare "resultat_net" avec la somme
+   globale (Classe 7 - Classe 6). Si vous créez un jour un nouveau compte 6xx
+   ou 7xx oublié dans les rubriques ci-dessous, un écart s'affichera aussitôt !
+================================================================================
+-->
+<etat_financier
+    id="analyse_compte_resultat"
+    titre="COMPTE DE RÉSULTAT"
+    sous_titre="Produits et Charges de la période — Hors écritures d'ouverture [AN] et de clôture [CL]"
+>
+    <!-- 1. EXPLOITATION / VIE COURANTE -->
+    <section libelle="1. EXPLOITATION / VIE COURANTE" />
+
+    <rubrique id="prod_traitements" libelle="+ Traitements &amp; revenus principaux" sens="CREDIT_MOINS_DEBIT">
+        <inclure>70</inclure>
+    </rubrique>
+
+    <rubrique id="prod_remb_medicaux" libelle="+ Remboursements des frais médicaux" sens="CREDIT_MOINS_DEBIT">
+        <inclure>74</inclure>
+    </rubrique>
+
+    <rubrique id="prod_cadeaux" libelle="+ Cadeaux reçus de tiers" sens="CREDIT_MOINS_DEBIT">
+        <inclure>79</inclure>
+    </rubrique>
+
+    <rubrique id="prod_reprises_expl" libelle="+ Reprises sur amortissements &amp; provisions (exploitation)" sens="CREDIT_MOINS_DEBIT">
+        <inclure>78</inclure>
+        <exclure>786</exclure>
+    </rubrique>
+
+    <total
+        id="total_produits_expl"
+        libelle="= Total Produits d'exploitation"
+        formule="prod_traitements + prod_remb_medicaux + prod_cadeaux + prod_reprises_expl"
+        niveau="sous_total"
+    />
+
+    <rubrique id="chg_achats" libelle="- Achats (Eau/Gaz/Élec, Matériel/Travaux, Alimentaire)" sens="DEBIT_MOINS_CREDIT">
+        <inclure>60</inclure>
+    </rubrique>
+
+    <rubrique id="chg_services_ext" libelle="- Services extérieurs" sens="DEBIT_MOINS_CREDIT">
+        <inclure>61</inclure>
+    </rubrique>
+
+    <rubrique id="chg_autres_services_ext" libelle="- Autres services extérieurs" sens="DEBIT_MOINS_CREDIT">
+        <inclure>62</inclure>
+    </rubrique>
+
+    <rubrique id="chg_impots" libelle="- Impôts et taxes" sens="DEBIT_MOINS_CREDIT">
+        <inclure>63</inclure>
+    </rubrique>
+
+    <rubrique id="chg_personnelles" libelle="- Charges personnelles (Santé, Voiture, Loisirs, Vacances...)" sens="DEBIT_MOINS_CREDIT">
+        <inclure>64</inclure>
+    </rubrique>
+
+    <rubrique id="chg_enfants" libelle="- Pension alimentaire et dépenses enfants" sens="DEBIT_MOINS_CREDIT">
+        <inclure>65</inclure>
+    </rubrique>
+
+    <rubrique id="chg_cadeaux" libelle="- Cadeaux payés aux tiers" sens="DEBIT_MOINS_CREDIT">
+        <inclure>69</inclure>
+    </rubrique>
+
+    <rubrique id="chg_dotations_expl" libelle="- Dotations aux amortissements &amp; provisions (exploitation)" sens="DEBIT_MOINS_CREDIT">
+        <inclure>68</inclure>
+        <exclure>686</exclure>
+    </rubrique>
+
+    <total
+        id="total_charges_expl"
+        libelle="= Total Charges d'exploitation"
+        formule="chg_achats + chg_services_ext + chg_autres_services_ext + chg_impots + chg_personnelles + chg_enfants + chg_cadeaux + chg_dotations_expl"
+        niveau="sous_total"
+    />
+
+    <total
+        id="resultat_exploitation"
+        libelle="= RÉSULTAT D'EXPLOITATION"
+        formule="total_produits_expl - total_charges_expl"
+        niveau="sous_total"
+    />
+
+    <!-- 2. FINANCIER -->
+    <section libelle="2. FINANCIER" />
+
+    <rubrique id="prod_financiers" libelle="+ Produits financiers &amp; reprises financières" sens="CREDIT_MOINS_DEBIT">
+        <inclure>76</inclure>
+        <inclure>786</inclure>
+    </rubrique>
+
+    <rubrique id="chg_financieres" libelle="- Charges financières &amp; dotations financières" sens="DEBIT_MOINS_CREDIT">
+        <inclure>66</inclure>
+        <inclure>686</inclure>
+    </rubrique>
+
+    <total
+        id="resultat_financier"
+        libelle="= RÉSULTAT FINANCIER"
+        formule="prod_financiers - chg_financieres"
+        niveau="sous_total"
+    />
+
+    <!-- 3. EXCEPTIONNEL & FRAIS PROFESSIONNELS -->
+    <section libelle="3. EXCEPTIONNEL &amp; FRAIS PROFESSIONNELS" />
+
+    <rubrique id="prod_exceptionnels" libelle="+ Produits exceptionnels, cessions d'immo &amp; remb. frais pro" sens="CREDIT_MOINS_DEBIT">
+        <inclure>77</inclure>
+    </rubrique>
+
+    <rubrique id="chg_exceptionnelles" libelle="- Charges exceptionnelles, VNC &amp; frais professionnels" sens="DEBIT_MOINS_CREDIT">
+        <inclure>67</inclure>
+    </rubrique>
+
+    <total
+        id="resultat_exceptionnel"
+        libelle="= RÉSULTAT EXCEPTIONNEL &amp; FRAIS PRO"
+        formule="prod_exceptionnels - chg_exceptionnelles"
+        niveau="sous_total"
+    />
+
+    <!-- 4. SYNTHÈSE -->
+    <section libelle="4. SYNTHÈSE" />
+
+    <total
+        id="total_produits"
+        libelle="= Total général des Produits"
+        formule="total_produits_expl + prod_financiers + prod_exceptionnels"
+        niveau="sous_total"
+    />
+
+    <total
+        id="total_charges"
+        libelle="= Total général des Charges"
+        formule="total_charges_expl + chg_financieres + chg_exceptionnelles"
+        niveau="sous_total"
+    />
+
+    <total
+        id="resultat_net"
+        libelle="= RÉSULTAT NET DE L'EXERCICE"
+        formule="resultat_exploitation + resultat_financier + resultat_exceptionnel"
+        niveau="final"
+    />
+
+    <!-- CONTRÔLE DE COMPLÉTUDE : VÉRIFIE QU'AUCUN COMPTE 6 OU 7 N'A ÉTÉ OUBLIÉ -->
+    <perimetre_controle
+        total_cible="resultat_net"
+        sens="CREDIT_MOINS_DEBIT"
+        libelle="Solde global brut (Classe 7 - Classe 6)"
+    >
+        <inclure>7</inclure>
+        <inclure>6</inclure>
+    </perimetre_controle>
+</etat_financier>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+================================================================================
+CONFIGURATION DES ENVELOPPES LIVRET & RAPATRIEMENTS (MENU 1.1.3 — ÉCRAN ENV)
+================================================================================
+ÉCRAN ET MODULES ALIMENTÉS PAR CE FICHIER :
+  * Menu 1.1.3 : Enveloppes livret & rapatriements (écran ENV)
+                 -> modules/banque/enveloppes_data.py
+                 -> ui/banque_ui/enveloppes_ui.py
+  * Menu 0     : Tableau de bord (contrôle 'rapatriement_enveloppes_livret')
+                 -> modules/analyse/controles_compta_data.py
+================================================================================
+
+GUIDE DE PERSONNALISATION DES BALISES XML
+=========================================
+Ce fichier associe chaque compte d'enveloppe sur livret (classe 517xx / 27xxx,
+5 chiffres) aux comptes de charges (classe 6) qu'il finance.
+
+Règle de calcul (Option 2 — non plafonné, synchronisé 100 % avec le Journal) :
+  * Charges payées (exercice) = Somme(Débit - Crédit) des écritures courantes
+                                sur les comptes de charges rattachés.
+  * Déjà rapatrié (exercice)  = Somme(Crédit) déjà passés sur le compte enveloppe
+                                (nets des éventuels retours vers le livret).
+  * Écart à transférer        = Charges payées - Déjà rapatrié.
+      - Si > 0 : rapatriement Livret -> Compte courant (Débit 51210 / Crédit 517xx).
+      - Si < 0 : retour Compte courant -> Livret (Débit 517xx / Crédit 51210).
+  * Dès que |Total net à transférer| >= seuil_alerte (100 € par défaut), une
+    alerte s'affiche automatiquement sur le Tableau de bord (écran TDB).
+
+1. BALISE RACINE : <enveloppes_livret compte_courant="51210" seuil_alerte="100">
+   - compte_courant : Compte comptable (5 chiffres) du compte courant cible.
+   - seuil_alerte   : Seuil en euros déclenchant l'alerte sur le Tableau de bord.
+
+2. BALISES <enveloppe ... /> :
+   - compte  (obligatoire) : Compte comptable 5 chiffres de l'enveloppe (ex. "51770").
+   - charges (obligatoire) : Racine(s) ou compte(s) 5 chiffres de charges séparés
+                             par des virgules (ex. "63" ou "65121,65122,65123").
+   - exclure (facultatif)  : Compte(s) ou racine(s) à exclure (ex. "64210").
+   - libelle (facultatif)  : Intitulé affiché (sinon chargé depuis le Plan de comptes).
+   - actif   (facultatif)  : "1" ou "0" (défaut : "1").
+================================================================================
+-->
+<enveloppes_livret compte_courant="51210" seuil_alerte="100">
+    <enveloppe compte="51710" charges="64220" libelle="Entretien voiture" actif="1" />
+    <enveloppe compte="51720" charges="644" libelle="Vacances" actif="1" />
+    <enveloppe compte="51730" charges="645" libelle="Vêtements" actif="1" />
+    <enveloppe compte="51740" charges="69" libelle="Cadeaux" actif="1" />
+    <enveloppe compte="51750" charges="64130" libelle="Santé / Lunettes" actif="1" />
+    <enveloppe compte="51760" charges="65121,65122,65123" libelle="Frais enfants" actif="1" />
+    <enveloppe compte="51770" charges="63520" libelle="Impôts &amp; taxes" actif="1" />
+    <enveloppe compte="51780" charges="64640" libelle="Beauté / Coiffeur" actif="1" />
+    <enveloppe compte="51781" charges="60644" actif="1" />
+</enveloppes_livret>

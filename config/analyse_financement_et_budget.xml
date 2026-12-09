@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+================================================================================
+CONFIGURATION DU TABLEAU DE FINANCEMENT & DU BUDGET PRÉVISIONNEL
+================================================================================
+ÉCRANS ET FONCTIONS ALIMENTÉS PAR CE FICHIER :
+  * Menu 3.1 : Tableau de financement / Flux de trésorerie (écran FIN)
+               -> modules/analyse/financement_data.py
+  * Menu 3.4 : Budget prévisionnel & Suivi Prévu vs Réalisé (écran BUD)
+               -> modules/analyse/budget_data.py (modèle mensuel type, vue 12
+                  mois, pré-remplissage depuis abonnements et comparatif)
+================================================================================
+
+GUIDE DE PERSONNALISATION DES BALISES XML
+=========================================
+Ce fichier pilote intégralement le calcul et l'affichage du Tableau de
+financement ET du Budget prévisionnel sans jamais avoir à modifier le code Python.
+Vous pouvez ajuster les préfixes de comptes, ajouter ou déplacer des lignes
+directement ici.
+
+1. BALISE RACINE : <etat_financier id="..." titre="..." sous_titre="...">
+   - id         : Identifiant technique de l'état (ex. "analyse_financement").
+   - titre      : Titre affiché dans l'en-tête de l'écran Curses.
+   - sous_titre : Sous-titre informatif facultatif.
+
+2. BALISE <rubrique> : Calcule un montant à partir des mouvements comptables
+   Attributs obligatoires :
+   - id      : Nom de variable unique (sans espaces ni accents, ex. "caf_brute").
+               Il sert ensuite dans l'attribut formule="..." des balises <total>.
+   - libelle : Texte affiché à l'écran (ex. "+ Produits encaissables").
+   - sens    : Règle de calcul appliquée aux mouvements correspondant au périmètre :
+       * CREDIT_MOINS_DEBIT : Somme(Crédit - Débit) sur la période courante.
+                              Idéal pour les produits (classe 7).
+       * DEBIT_MOINS_CREDIT : Somme(Débit - Crédit) sur la période courante.
+                              Idéal pour les charges (classe 6) et la variation
+                              du BFR (classes 3 et 4).
+       * CREDIT_ONLY        : Somme(Crédit) uniquement sur la période courante.
+                              Idéal pour isoler les entrées (nouveaux emprunts,
+                              apports en CCA, retraits d'épargne, cessions).
+       * DEBIT_ONLY         : Somme(Débit) uniquement sur la période courante.
+                              Idéal pour isoler les sorties (remboursements
+                              d'emprunts, achats d'immos, versements d'épargne,
+                              retraits CCA, dividendes payés).
+       * SOLDE_OUVERTURE    : Solde (Débit - Crédit) AVANT le début de la période
+                              (= écritures de type OUVERTURE / [AN] + écritures
+                              courantes strictement antérieures à la date de début).
+       * SOLDE_CLOTURE      : Solde cumulé (Débit - Crédit) jusqu'à la fin de la
+                              période (OUVERTURE + COURANTE <= date_fin, hors CLOTURE).
+
+   Attribut facultatif :
+   - filtre  : "STANDARD" (défaut, variations comptables hors OUVERTURE/CLOTURE).
+
+   Sous-balises autorisées dans <rubrique> :
+   - <inclure>PREFIXE</inclure>
+       Inclut tout compte dont le numéro COMMENCE par PREFIXE (ex. "7", "16",
+       "512"). Vous pouvez mettre autant de balises <inclure> que nécessaire.
+   - <exclure>PREFIXE</exclure>
+       Exclut tout compte dont le numéro COMMENCE par PREFIXE, même s'il a été
+       couvert par un <inclure> plus large (ex. inclure "5", exclure "50" et "59").
+   - <exclure_si_piece_contient>PREFIXE</exclure_si_piece_contient>
+       Ignore le mouvement si la même pièce comptable (id_op) contient aussi un
+       compte commençant par PREFIXE. Exemple : éviter de compter un crédit sur
+       le compte 27 comme un retrait direct si la pièce est une cession formelle
+       passée par 675 (VNC) et 775 (produit de cession).
+
+3. BALISE <total> : Calcule un sous-total à partir des lignes déjà calculées
+   Attributs obligatoires :
+   - id      : Identifiant unique du total (réutilisable dans les totaux suivants).
+   - libelle : Libellé affiché en gras / mis en valeur à l'écran.
+   - formule : Expression arithmétique sécurisée (+ et - uniquement) utilisant
+               les id des <rubrique> et <total> définis AU-DESSUS.
+               Exemple : formule="produits_encaissables - charges_decaissables"
+   Attribut facultatif :
+   - niveau  : "sous_total" (défaut) ou "final" (mise en valeur renforcée).
+
+4. BALISE <perimetre_controle> : Contrôle automatique de bouclage (facultatif)
+   Permet au logiciel de comparer un <total> calculé (ex. "treso_nette") avec
+   le solde comptable réel d'un ensemble de comptes à la fin de la période.
+   - total_cible : id du <total> à contrôler (ex. "treso_nette").
+   - libelle     : Libellé affiché dans le bandeau de contrôle en bas d'écran.
+   - <inclure> / <exclure> : mêmes règles de préfixes que pour <rubrique>.
+
+CONSEIL DE MAINTENANCE :
+- Si vous excluez un compte de la trésorerie (ex. <exclure>50</exclure> dans
+  treso_initiale et perimetre_controle), pensez à l'inclure dans les flux
+  d'investissement (achats/retraits) afin que l'écart de bouclage reste à 0,00 €.
+- Pour la 1re année sans clôture N-1, marquez votre pièce de bilan d'ouverture
+  avec la touche [O] dans le Journal (badge [AN]) : elle alimentera
+  automatiquement "treso_initiale" sans fausser les flux de l'exercice.
+================================================================================
+-->
+<etat_financier
+    id="analyse_financement"
+    titre="TABLEAU DE FINANCEMENT (FLUX DE TRÉSORERIE)"
+    sous_titre="Méthode indirecte — Hors écritures d'ouverture [AN] et de clôture [CL]"
+>
+    <!-- 1. CAPACITÉ D'AUTOFINANCEMENT (ACTIVITÉ) -->
+    <rubrique id="produits_encaissables" libelle="+ Tous les produits encaissables" sens="CREDIT_MOINS_DEBIT">
+        <inclure>7</inclure>
+        <exclure>78</exclure>
+        <exclure>775</exclure>
+        <exclure>777</exclure>
+    </rubrique>
+
+    <rubrique id="charges_decaissables" libelle="- Toutes les charges décaissables" sens="DEBIT_MOINS_CREDIT">
+        <inclure>6</inclure>
+        <exclure>68</exclure>
+        <exclure>675</exclure>
+    </rubrique>
+
+    <total id="caf_brute" libelle="= CAF brute" formule="produits_encaissables - charges_decaissables" niveau="sous_total" />
+
+    <!-- 2. SERVICE DE LA DETTE -->
+    <rubrique id="remb_emprunts" libelle="- Remboursement des emprunts" sens="DEBIT_ONLY">
+        <inclure>16</inclure>
+    </rubrique>
+
+    <total id="caf_nette" libelle="= CAF nette" formule="caf_brute - remb_emprunts" niveau="sous_total" />
+
+    <!-- 3. INVESTISSEMENTS, ÉPARGNE DURABLE & FINANCEMENTS -->
+    <rubrique id="nouveaux_emprunts" libelle="+ Nouveaux emprunts" sens="CREDIT_ONLY">
+        <inclure>16</inclure>
+    </rubrique>
+
+    <rubrique id="produits_vente_immo" libelle="+ Produits sur vente d'immobilisations" sens="CREDIT_ONLY">
+        <inclure>775</inclure>
+    </rubrique>
+
+    <rubrique id="retraits_epargne_vmp" libelle="+ Retraits d'épargne durable &amp; VMP" sens="CREDIT_ONLY">
+        <inclure>26</inclure>
+        <inclure>27</inclure>
+        <inclure>50</inclure>
+        <exclure_si_piece_contient>675</exclure_si_piece_contient>
+    </rubrique>
+
+    <rubrique id="achats_immo_corp" libelle="- Achats d'immobilisations incorporelles et corporelles" sens="DEBIT_ONLY">
+        <inclure>20</inclure>
+        <inclure>21</inclure>
+        <inclure>23</inclure>
+    </rubrique>
+
+    <rubrique id="achats_immo_fin" libelle="- Achats d'immobilisations financières et de VMP" sens="DEBIT_ONLY">
+        <inclure>26</inclure>
+        <inclure>27</inclure>
+        <inclure>50</inclure>
+    </rubrique>
+
+    <rubrique id="augm_capital" libelle="+ Augmentation de capital en numéraire" sens="CREDIT_ONLY">
+        <inclure>101</inclure>
+    </rubrique>
+
+    <rubrique id="red_capital" libelle="- Réduction de capital en numéraire" sens="DEBIT_ONLY">
+        <inclure>101</inclure>
+    </rubrique>
+
+    <rubrique id="apport_cca" libelle="+ Apport sur compte courant d'associé" sens="CREDIT_ONLY">
+        <inclure>455</inclure>
+    </rubrique>
+
+    <rubrique id="retrait_cca" libelle="- Retrait sur compte courant d'associé" sens="DEBIT_ONLY">
+        <inclure>455</inclure>
+    </rubrique>
+
+    <rubrique id="dividendes_verses" libelle="- Dividendes versés" sens="DEBIT_ONLY">
+        <inclure>457</inclure>
+    </rubrique>
+
+    <total
+        id="treso_potentielle"
+        libelle="= Trésorerie potentielle"
+        formule="caf_nette + nouveaux_emprunts + produits_vente_immo + retraits_epargne_vmp - achats_immo_corp - achats_immo_fin + augm_capital - red_capital + apport_cca - retrait_cca - dividendes_verses"
+        niveau="sous_total"
+    />
+
+    <!-- 4. EXPLOITATION (BFR) -->
+    <rubrique id="variation_bfr" libelle="- Variation du BFR" sens="DEBIT_MOINS_CREDIT">
+        <inclure>3</inclure>
+        <inclure>4</inclure>
+        <exclure>455</exclure>
+        <exclure>457</exclure>
+    </rubrique>
+
+    <total id="flux_attendu" libelle="= Flux de trésorerie attendu" formule="treso_potentielle - variation_bfr" niveau="sous_total" />
+
+    <!-- 5. SYNTHÈSE DE TRÉSORERIE (BANQUES, ÉPARGNE CHARGES FUTURES & CAISSE — HORS VMP 50 ET DÉPRÉCIATIONS 59) -->
+    <rubrique id="treso_initiale" libelle="+ Trésorerie initiale" sens="SOLDE_OUVERTURE">
+        <inclure>5</inclure>
+        <exclure>50</exclure>
+        <exclure>59</exclure>
+    </rubrique>
+
+    <total id="treso_nette" libelle="= Trésorerie Nette" formule="flux_attendu + treso_initiale" niveau="final" />
+
+    <!-- CONTRÔLE DE BOUCLAGE AVEC LE SOLDE RÉEL DES COMPTES DE TRÉSORERIE -->
+    <perimetre_controle total_cible="treso_nette" libelle="Solde réel trésorerie (512 + 517 + 53, hors 50 &amp; 59)">
+        <inclure>5</inclure>
+        <exclure>50</exclure>
+        <exclure>59</exclure>
+    </perimetre_controle>
+
+    <!-- FONGIBILITÉ DES CRÉDITS BUDGÉTAIRES (Menu 4.7 [E] Équilibrage auto) :
+         1) Même racine 3 chiffres (famille) -> 2) Même racine 2 chiffres (chapitre)
+         -> 3) Inter-chapitres (hors sanctuarisés) -> 4) Relais Excédent de trésorerie (51240) -->
+    <fongibilite_budget compte_excedent_treso="51240" compte_banque_courant="51210">
+        <sanctuarise>601</sanctuarise>   <!-- Eau, gaz, électricité -->
+        <sanctuarise>613</sanctuarise>   <!-- Loyers versés -->
+        <sanctuarise>616</sanctuarise>   <!-- Assurances, Prévoyance, Mutuelle -->
+        <sanctuarise>625</sanctuarise>   <!-- Abonnements transport travail (SNCF, Navigo) -->
+        <sanctuarise>62620</sanctuarise> <!-- Téléphonie -->
+        <sanctuarise>62630</sanctuarise> <!-- Internet -->
+        <sanctuarise>63</sanctuarise>    <!-- Impôts et taxes -->
+        <sanctuarise>641</sanctuarise>   <!-- Santé -->
+        <sanctuarise>647</sanctuarise>   <!-- Argent de poche -->
+        <sanctuarise>6511</sanctuarise>  <!-- Pensions alimentaires -->
+        <sanctuarise>66</sanctuarise>    <!-- Charges financières (emprunts) -->
+        <sanctuarise>678</sanctuarise>   <!-- Frais professionnels -->
+        <sanctuarise>69</sanctuarise>    <!-- Cadeaux aux tiers -->
+    </fongibilite_budget>
+</etat_financier>
